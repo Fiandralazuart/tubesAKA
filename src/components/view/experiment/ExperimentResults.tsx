@@ -22,7 +22,6 @@ import {
 	FlaskConical,
 	Trophy,
 	Zap,
-	TrendingUp,
 } from "lucide-react";
 
 interface ExperimentResultsProps {
@@ -88,12 +87,12 @@ export default function ExperimentResults({
 		slowerAverage > 0 ? (timeDifference / slowerAverage) * 100 : 0;
 
 	return (
-		<Card className="overflow-hidden border-blue-100 shadow-sm">
+		<Card className="overflow-hidden border border-black/5">
 			{/* Header */}
-			<CardHeader className="border-b border-blue-50 bg-gradient-to-r from-blue-50/70 via-white to-violet-50/70">
+			<CardHeader className="border-b border-black/5 bg-[#e6e6e6]/55">
 				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 					<div className="flex items-center gap-3">
-						<div className="rounded-xl bg-blue-100 p-2.5 text-blue-600">
+						<div className="rounded-[18px] bg-[#466cf3] p-3 text-white">
 							<FlaskConical className="h-5 w-5" />
 						</div>
 
@@ -109,7 +108,7 @@ export default function ExperimentResults({
 						</div>
 					</div>
 
-					<Badge className="w-fit border-blue-200 bg-blue-100 text-blue-700 hover:bg-blue-100">
+					<Badge className="w-fit border-[#466cf3]/20 bg-[#466cf3]/10 text-[#466cf3] hover:bg-[#466cf3]/10">
 						{results.length} Experiment
 						{results.length !== 1 ? "s" : ""}
 					</Badge>
@@ -125,17 +124,17 @@ export default function ExperimentResults({
 						<div className="space-y-4">
 							<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
 								<div>
-									<h3 className="text-base font-semibold text-slate-800">
+									<h3 className="text-base font-semibold text-black">
 										Performance Summary
 									</h3>
 
-									<p className="text-sm text-slate-500">
+									<p className="text-sm text-black/55">
 										Comparison based on all recorded
 										experiments
 									</p>
 								</div>
 
-								<Badge className="w-fit border-emerald-200 bg-emerald-100 text-emerald-700 hover:bg-emerald-100">
+								<Badge className="w-fit border-[#e6e51e]/70 bg-[#e6e51e] text-black hover:bg-[#e6e51e]">
 									<CheckCircle2 className="mr-1 h-3.5 w-3.5" />
 									{results.length} Experiments Completed
 								</Badge>
@@ -143,101 +142,101 @@ export default function ExperimentResults({
 
 							<div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
 								{/* Winner */}
-								<div className="relative overflow-hidden rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5">
+								<div className="relative overflow-hidden rounded-[36px] border border-black/5 bg-[#e6e51e] p-5">
 									<div className="absolute -right-4 -top-4 opacity-10">
-										<Trophy className="h-24 w-24 text-emerald-600" />
+										<Trophy className="h-24 w-24 text-black" />
 									</div>
 
 									<div className="relative">
 										<div className="mb-3 flex items-center gap-2">
-											<div className="rounded-lg bg-emerald-100 p-2 text-emerald-600">
+											<div className="rounded-[18px] bg-black p-2 text-[#e6e51e]">
 												<Trophy className="h-4 w-4" />
 											</div>
 
-											<p className="text-sm font-medium text-emerald-700">
+											<p className="text-sm font-medium text-black/65">
 												Faster Algorithm
 											</p>
 										</div>
 
-										<h3 className="text-2xl font-bold text-emerald-700">
+										<h3 className="text-2xl font-bold text-black">
 											{fasterAlgorithm}
 										</h3>
 
-										<p className="mt-1 text-xs text-slate-500">
+										<p className="mt-1 text-xs text-black/55">
 											Based on average execution time
 										</p>
 									</div>
 								</div>
 
 								{/* Iterative Average */}
-								<div className="rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 to-white p-5">
+								<div className="rounded-[36px] border border-black/5 bg-[#466cf3]/10 p-5">
 									<div className="mb-3 flex items-center gap-2">
-										<div className="rounded-lg bg-blue-100 p-2 text-blue-600">
+										<div className="rounded-[18px] bg-[#466cf3] p-2 text-white">
 											<Clock className="h-4 w-4" />
 										</div>
 
-										<p className="text-sm font-medium text-blue-700">
+										<p className="text-sm font-medium text-[#466cf3]">
 											Iterative Average
 										</p>
 									</div>
 
-									<h3 className="text-2xl font-bold text-blue-700">
+									<h3 className="text-2xl font-bold text-[#466cf3]">
 										{iterativeAverage.toFixed(4)}
 										<span className="ml-1 text-sm font-medium">
 											µs
 										</span>
 									</h3>
 
-									<p className="mt-1 text-xs text-slate-500">
+									<p className="mt-1 text-xs text-black/55">
 										Won {iterativeWins} out of{" "}
 										{results.length} experiments
 									</p>
 								</div>
 
 								{/* Recursive Average */}
-								<div className="rounded-xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-5">
+								<div className="rounded-[36px] border border-black/5 bg-[#f34646]/10 p-5">
 									<div className="mb-3 flex items-center gap-2">
-										<div className="rounded-lg bg-violet-100 p-2 text-violet-600">
+										<div className="rounded-[18px] bg-[#f34646] p-2 text-white">
 											<Clock className="h-4 w-4" />
 										</div>
 
-										<p className="text-sm font-medium text-violet-700">
+										<p className="text-sm font-medium text-[#f34646]">
 											Recursive Average
 										</p>
 									</div>
 
-									<h3 className="text-2xl font-bold text-violet-700">
+									<h3 className="text-2xl font-bold text-[#f34646]">
 										{recursiveAverage.toFixed(4)}
 										<span className="ml-1 text-sm font-medium">
 											µs
 										</span>
 									</h3>
 
-									<p className="mt-1 text-xs text-slate-500">
+									<p className="mt-1 text-xs text-black/55">
 										Won {recursiveWins} out of{" "}
 										{results.length} experiments
 									</p>
 								</div>
 
 								{/* Speed Advantage */}
-								<div className="rounded-xl border border-cyan-200 bg-gradient-to-br from-cyan-50 to-white p-5">
+								<div className="rounded-[36px] border border-black/5 bg-white p-5">
 									<div className="mb-3 flex items-center gap-2">
-										<div className="rounded-lg bg-cyan-100 p-2 text-cyan-600">
+										<div className="rounded-[18px] bg-black p-2 text-[#e6e51e]">
 											<Zap className="h-4 w-4" />
 										</div>
 
-										<p className="text-sm font-medium text-cyan-700">
+										<p className="text-sm font-medium text-black/65">
 											Speed Advantage
 										</p>
 									</div>
 
-									<h3 className="text-2xl font-bold text-cyan-700">
+									<h3 className="text-2xl font-bold text-black">
 										{fasterAlgorithm === "Tie"
 											? "Equal"
 											: `${speedup.toFixed(2)}×`}
 									</h3>
 
-									<p className="mt-1 text-xs text-slate-500">
+									<p className="mt-1 text-xs text-black/55">
 										{fasterAlgorithm === "Tie"
 											? "Both algorithms have similar average performance"
 											: `${fasterAlgorithm} is ${fasterPercentage.toFixed(2)}% faster`}
@@ -270,47 +269,47 @@ export default function ExperimentResults({
 						</div>
 
 						{/* Table */}
-						<div className="overflow-x-auto rounded-xl border border-slate-200">
+						<div className="overflow-x-auto rounded-[36px] border border-black/10">
 							<table className="w-full min-w-[1100px] text-sm">
 								<thead>
-									<tr className="border-b bg-slate-50">
-										<th className="p-3 text-left font-semibold text-slate-600">
+									<tr className="border-b bg-[#e6e6e6]/55">
+										<th className="p-3 text-left font-semibold text-black/65">
 											#
 										</th>
 
-										<th className="p-3 text-left font-semibold text-slate-600">
+										<th className="p-3 text-left font-semibold text-black/65">
 											Field
 										</th>
 
-										<th className="p-3 text-left font-semibold text-slate-600">
+										<th className="p-3 text-left font-semibold text-black/65">
 											Target
 										</th>
 
-										<th className="p-3 text-right font-semibold text-slate-600">
+										<th className="p-3 text-right font-semibold text-black/65">
 											Input Size
 										</th>
 
-										<th className="p-3 text-right font-semibold text-blue-700">
+										<th className="p-3 text-right font-semibold text-[#466cf3]">
 											Iterative (µs)
 										</th>
 
-										<th className="p-3 text-right font-semibold text-violet-700">
+										<th className="p-3 text-right font-semibold text-[#f34646]">
 											Recursive (µs)
 										</th>
 
-										<th className="p-3 text-right font-semibold text-slate-600">
+										<th className="p-3 text-right font-semibold text-black/65">
 											Iterative Index
 										</th>
 
-										<th className="p-3 text-right font-semibold text-slate-600">
+										<th className="p-3 text-right font-semibold text-black/65">
 											Recursive Index
 										</th>
 
-										<th className="p-3 text-center font-semibold text-slate-600">
+										<th className="p-3 text-center font-semibold text-black/65">
 											Status
 										</th>
 
-										<th className="p-3 text-center font-semibold text-slate-600">
+										<th className="p-3 text-center font-semibold text-black/65">
 											Action
 										</th>
 									</tr>
@@ -325,22 +324,22 @@ export default function ExperimentResults({
 										return (
 											<tr
 												key={result.id}
-												className="border-b transition-colors duration-200 hover:bg-blue-50/40"
+												className="border-b transition-colors duration-200 hover:bg-[#e6e51e]/10"
 											>
 												{/* Number */}
-												<td className="p-3 text-slate-400">
+												<td className="p-3 text-black/35">
 													{index + 1}
 												</td>
 
 												{/* Field */}
-												<td className="p-3 font-medium text-slate-700">
+												<td className="p-3 font-medium text-black/70">
 													{result.field}
 												</td>
 
 												{/* Target */}
 												<td className="max-w-[220px] p-3">
 													<div
-														className="truncate text-slate-600"
+														className="truncate text-black/60"
 														title={result.target}
 													>
 														{result.target}
@@ -348,45 +347,45 @@ export default function ExperimentResults({
 												</td>
 
 												{/* Input Size */}
-												<td className="p-3 text-right font-medium text-slate-700">
+												<td className="p-3 text-right font-medium text-black/70">
 													{result.inputSize.toLocaleString(
 														"id-ID",
 													)}
 												</td>
 
 												{/* Iterative */}
-												<td className="p-3 text-right font-mono font-medium text-blue-700">
+												<td className="p-3 text-right font-mono font-medium text-[#466cf3]">
 													{result.iterativeTime.toFixed(
 														4,
 													)}
 												</td>
 
 												{/* Recursive */}
-												<td className="p-3 text-right font-mono font-medium text-violet-700">
+												<td className="p-3 text-right font-mono font-medium text-[#f34646]">
 													{result.recursiveTime.toFixed(
 														4,
 													)}
 												</td>
 
 												{/* Iterative Index */}
-												<td className="p-3 text-right font-mono text-slate-600">
+												<td className="p-3 text-right font-mono text-black/60">
 													{result.iterativeResult}
 												</td>
 
 												{/* Recursive Index */}
-												<td className="p-3 text-right font-mono text-slate-600">
+												<td className="p-3 text-right font-mono text-black/60">
 													{result.recursiveResult}
 												</td>
 
 												{/* Status */}
 												<td className="p-3 text-center">
 													{isMatch ? (
-														<Badge className="border border-emerald-200 bg-emerald-100 text-emerald-700 hover:bg-emerald-100">
+														<Badge className="border border-[#e6e51e]/70 bg-[#e6e51e] text-black hover:bg-[#e6e51e]">
 															<CheckCircle2 className="mr-1 h-3 w-3" />
 															MATCH
 														</Badge>
 													) : (
-														<Badge className="border border-rose-200 bg-rose-100 text-rose-700 hover:bg-rose-100">
+														<Badge className="border border-[#f34646]/30 bg-[#f34646]/10 text-[#f34646] hover:bg-[#f34646]/10">
 															<XCircle className="mr-1 h-3 w-3" />
 															MISMATCH
 														</Badge>
@@ -404,7 +403,7 @@ export default function ExperimentResults({
 															)
 														}
 														title="Delete experiment"
-														className="h-8 w-8 rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+														className="h-8 w-8 rounded-[30px] text-black/35 transition-colors hover:bg-[#f34646]/10 hover:text-[#f34646]"
 													>
 														<Trash2 className="h-4 w-4" />
 													</Button>
@@ -418,7 +417,7 @@ export default function ExperimentResults({
 
 						{/* Footer */}
 						<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-							<p className="text-xs text-slate-500">
+							<p className="text-xs text-black/55">
 								Showing {results.length} recorded experiments
 							</p>
 
@@ -426,7 +425,7 @@ export default function ExperimentResults({
 								variant="outline"
 								size="sm"
 								onClick={clearResults}
-								className="border-rose-200 text-rose-600 transition-colors hover:bg-rose-50 hover:text-rose-700"
+								className="border-[#f34646]/30 text-[#f34646] transition-colors hover:bg-[#f34646]/10 hover:text-[#f34646]"
 							>
 								<Trash2 className="mr-2 h-4 w-4" />
 								Clear All Results
@@ -453,19 +452,19 @@ interface SummaryCardProps {
 function SummaryCard({ title, value, icon: Icon, color }: SummaryCardProps) {
 	const styles = {
 		blue: {
-			card: "border-blue-100 bg-blue-50/50",
-			icon: "bg-blue-100 text-blue-600",
-			value: "text-blue-700",
+			card: "border-[#466cf3]/20 bg-[#466cf3]/10",
+			icon: "bg-[#466cf3] text-white",
+			value: "text-[#466cf3]",
 		},
 		emerald: {
-			card: "border-emerald-100 bg-emerald-50/50",
-			icon: "bg-emerald-100 text-emerald-600",
-			value: "text-emerald-700",
+			card: "border-[#e6e51e]/50 bg-[#e6e51e]/20",
+			icon: "bg-[#e6e51e] text-black",
+			value: "text-black",
 		},
 		rose: {
-			card: "border-rose-100 bg-rose-50/50",
-			icon: "bg-rose-100 text-rose-600",
-			value: "text-rose-700",
+			card: "border-[#f34646]/20 bg-[#f34646]/10",
+			icon: "bg-[#f34646] text-white",
+			value: "text-[#f34646]",
 		},
 	};
 
@@ -473,11 +472,11 @@ function SummaryCard({ title, value, icon: Icon, color }: SummaryCardProps) {
 
 	return (
 		<div
-			className={`rounded-xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm ${style.card}`}
+			className={`rounded-[36px] border p-4 transition-all duration-200 hover:-translate-y-0.5 ${style.card}`}
 		>
 			<div className="flex items-center justify-between">
 				<div>
-					<p className="text-xs font-medium text-slate-500">
+					<p className="text-xs font-medium text-black/55">
 						{title}
 					</p>
 
@@ -500,22 +499,22 @@ function SummaryCard({ title, value, icon: Icon, color }: SummaryCardProps) {
 
 function EmptyResults() {
 	return (
-		<div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-blue-200 bg-gradient-to-br from-blue-50/50 via-white to-violet-50/50 py-16 text-center">
-			<div className="mb-4 rounded-2xl bg-gradient-to-br from-blue-100 to-violet-100 p-5">
-				<Database className="h-7 w-7 text-blue-600" />
+		<div className="flex flex-col items-center justify-center rounded-[36px] border border-dashed border-black/15 bg-[#e6e6e6]/45 py-16 text-center">
+			<div className="mb-4 rounded-[36px] bg-[#e6e51e] p-5">
+				<Database className="h-7 w-7 text-black" />
 			</div>
 
-			<h3 className="font-semibold text-slate-800">
+			<h3 className="font-semibold text-black">
 				No experiment results yet
 			</h3>
 
-			<p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-500">
+			<p className="mt-2 max-w-sm text-sm leading-relaxed text-black/55">
 				Configure your experiment and run Binary Search to collect
 				performance measurements. Your results will appear here.
 			</p>
 
-			<div className="mt-5 flex items-center gap-2 rounded-full bg-white px-3 py-2 text-xs text-slate-500 shadow-sm">
-				<Clock className="h-3.5 w-3.5 text-blue-500" />
+			<div className="mt-5 flex items-center gap-2 rounded-full bg-white px-3 py-2 text-xs text-black/55">
+				<Clock className="h-3.5 w-3.5 text-[#466cf3]" />
 				Results will appear here
 			</div>
 		</div>

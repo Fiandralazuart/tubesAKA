@@ -1,5 +1,7 @@
 "use client";
 
+import { useMemo, useState } from "react";
+
 import {
 	Card,
 	CardContent,
@@ -26,6 +28,8 @@ import {
 	Trash2,
 	Loader2,
 	Settings2,
+	Search,
+	X,
 } from "lucide-react";
 
 interface ExperimentConfigProps {
@@ -71,21 +75,36 @@ export default function ExperimentConfig({
 	clearResults,
 	loading = false,
 }: ExperimentConfigProps) {
+	const [targetQuery, setTargetQuery] = useState("");
+	const [targetListOpen, setTargetListOpen] = useState(false);
+
+	const filteredTargets = useMemo(() => {
+		const normalizedQuery = targetQuery.trim().toLowerCase();
+
+		return targetOptions
+			.filter((target) =>
+				target.toLowerCase().includes(normalizedQuery),
+			)
+			.slice(0, 50);
+	}, [targetOptions, targetQuery]);
+
+	const targetIsValid = targetOptions.includes(selectedTarget);
+
 	return (
-		<Card className="overflow-hidden border-blue-100 bg-white shadow-sm transition-shadow duration-300 hover:shadow-md">
+		<Card className="overflow-hidden border border-black/5 bg-white">
 			<CardHeader>
 				<div className="flex items-center gap-3">
 					{/* Configuration Icon */}
-					<div className="rounded-xl bg-gradient-to-br from-blue-100 to-indigo-100 p-2.5 text-blue-700">
+					<div className="rounded-[18px] bg-[#e6e51e] p-3 text-black">
 						<Settings2 className="h-5 w-5" />
 					</div>
 
 					<div>
-						<CardTitle className="text-slate-900">
+						<CardTitle className="text-xl text-black">
 							Experiment Configuration
 						</CardTitle>
 
-						<CardDescription className="mt-1 text-slate-500">
+						<CardDescription className="mt-1 text-black/55">
 							Configure the parameters for your Binary Search
 							experiment.
 						</CardDescription>
@@ -95,12 +114,12 @@ export default function ExperimentConfig({
 
 			<CardContent className="space-y-6">
 				{/* Configuration Inputs */}
-				<div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+				<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
 					{/* Search Field */}
-					<div className="space-y-2">
+					<div className="space-y-2 lg:col-start-1 lg:row-start-1">
 						<Label
 							htmlFor="search-field"
-							className="text-sm font-medium text-slate-700"
+							className="text-sm font-medium text-black/70"
 						>
 							Search Field
 						</Label>
@@ -110,13 +129,14 @@ export default function ExperimentConfig({
 							onValueChange={(value) => {
 								if (value !== null) {
 									setSelectedField(value);
+									setTargetQuery("");
 								}
 							}}
 							disabled={loading || running}
 						>
 							<SelectTrigger
 								id="search-field"
-								className="h-11 w-full rounded-lg border-slate-200 bg-white transition-all hover:border-blue-300 focus:ring-2 focus:ring-blue-500/20 focus:ring-offset-0"
+								className="h-11 w-full rounded-[30px] border-black/15 bg-white transition-all hover:border-[#466cf3] focus:ring-2 focus:ring-[#466cf3]/20 focus:ring-offset-0"
 							>
 								<SelectValue placeholder="Select column to search" />
 							</SelectTrigger>
@@ -126,7 +146,7 @@ export default function ExperimentConfig({
 									<SelectItem
 										key={header}
 										value={header}
-										className="cursor-pointer focus:bg-blue-50 focus:text-blue-700"
+										className="cursor-pointer focus:bg-[#466cf3]/10 focus:text-[#466cf3]"
 									>
 										{header}
 									</SelectItem>
@@ -136,53 +156,144 @@ export default function ExperimentConfig({
 					</div>
 
 					{/* Target Value */}
-					<div className="space-y-2">
+					<div className="space-y-2 lg:col-span-2 lg:row-start-2">
 						<Label
 							htmlFor="target-value"
-							className="text-sm font-medium text-slate-700"
+							className="text-sm font-medium text-black/70"
 						>
 							Target Value
 						</Label>
 
-						<Select
-							value={selectedTarget}
-							onValueChange={(value) => {
-								if (value !== null) {
-									setSelectedTarget(value);
-								}
-							}}
-							disabled={
-								loading ||
-								running ||
-								targetOptions.length === 0
-							}
-						>
-							<SelectTrigger
-								id="target-value"
-								className="h-11 w-full rounded-lg border-slate-200 bg-white transition-all hover:border-violet-300 focus:ring-2 focus:ring-violet-500/20 focus:ring-offset-0"
-							>
-								<SelectValue placeholder="Select value to find" />
-							</SelectTrigger>
+						<div className="grid gap-4 md:grid-cols-[340px_minmax(0,1fr)]">
+							<div className="relative">
+								<Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-black/35" />
 
-							<SelectContent className="max-h-72">
-								{targetOptions.map((target) => (
-									<SelectItem
-										key={target}
-										value={target}
-										className="cursor-pointer focus:bg-violet-50 focus:text-violet-700"
+								<Input
+									id="target-value"
+									value={
+										targetQuery.length > 0
+											? targetQuery
+											: selectedTarget
+									}
+									placeholder="Type a name to search"
+									disabled={
+										loading ||
+										running ||
+										targetOptions.length === 0
+									}
+									autoComplete="off"
+									aria-expanded={targetListOpen}
+									aria-controls="target-value-options"
+									onFocus={() => setTargetListOpen(true)}
+									onBlur={() => setTargetListOpen(false)}
+									onKeyDown={(event) => {
+										if (
+											event.key === "Enter" &&
+											filteredTargets.length > 0
+										) {
+											event.preventDefault();
+											setTargetQuery(filteredTargets[0]);
+											setSelectedTarget(filteredTargets[0]);
+											setTargetListOpen(false);
+										}
+
+										if (event.key === "Escape") {
+											setTargetListOpen(false);
+										}
+									}}
+									onChange={(event) => {
+										const value = event.target.value;
+
+										setTargetQuery(value);
+										setSelectedTarget(value);
+										setTargetListOpen(true);
+									}}
+									className="h-11 rounded-[30px] border-black/15 bg-white pl-10 pr-10 transition-all hover:border-[#f34646] focus-visible:ring-2 focus-visible:ring-[#f34646]/20 focus-visible:ring-offset-0"
+								/>
+
+								{targetQuery.length > 0 && (
+									<button
+										type="button"
+										aria-label="Clear target search"
+										onMouseDown={(event) =>
+											event.preventDefault()
+										}
+										onClick={() => {
+											setTargetQuery("");
+											setSelectedTarget("");
+											setTargetListOpen(true);
+										}}
+										className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-black/40 transition-colors hover:bg-black/5 hover:text-black"
 									>
-										{target}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
+										<X className="h-4 w-4" />
+									</button>
+								)}
+							</div>
+
+							{targetListOpen && (
+								<div
+									id="target-value-options"
+									role="listbox"
+									className="max-h-72 w-full overflow-y-auto rounded-[24px] border border-black/10 bg-white p-2 shadow-sm"
+								>
+									{filteredTargets.length > 0 ? (
+										filteredTargets.map((target) => (
+											<button
+												key={target}
+												type="button"
+												role="option"
+												aria-selected={
+													target === selectedTarget
+												}
+												onMouseDown={(event) =>
+													event.preventDefault()
+												}
+												onKeyDown={(event) => {
+													if (
+														event.key === "Enter" ||
+														event.key === " "
+													) {
+														event.preventDefault();
+														setTargetQuery(target);
+														setSelectedTarget(target);
+														setTargetListOpen(false);
+													}
+												}}
+												onClick={() => {
+													setTargetQuery(target);
+													setSelectedTarget(target);
+													setTargetListOpen(false);
+												}}
+												className={`w-full rounded-[16px] px-4 py-2.5 text-left text-sm transition-colors hover:bg-[#f34646]/10 hover:text-[#f34646] ${
+													target === selectedTarget
+														? "bg-[#f34646]/10 text-[#f34646]"
+														: "text-black/70"
+												}`}
+											>
+												{target}
+											</button>
+										))
+									) : (
+										<p className="px-4 py-3 text-sm text-black/45">
+											No matching target found
+										</p>
+									)}
+								</div>
+							)}
+						</div>
+
+						{selectedTarget.length > 0 && !targetIsValid && (
+							<p className="text-xs text-[#f34646]">
+								Pilih nama yang tersedia dari hasil pencarian.
+							</p>
+						)}
 					</div>
 
 					{/* Input Size */}
-					<div className="space-y-2">
+					<div className="space-y-2 lg:col-start-2 lg:row-start-1">
 						<Label
 							htmlFor="input-size"
-							className="text-sm font-medium text-slate-700"
+							className="text-sm font-medium text-black/70"
 						>
 							Input Size (n)
 						</Label>
@@ -204,12 +315,12 @@ export default function ExperimentConfig({
 									),
 								);
 							}}
-							className="h-11 rounded-lg border-slate-200 bg-white transition-all focus-visible:ring-2 focus-visible:ring-cyan-500/20 focus-visible:ring-offset-0"
+							className="h-11 rounded-[30px] border-black/15 bg-white transition-all focus-visible:ring-2 focus-visible:ring-[#466cf3]/20 focus-visible:ring-offset-0"
 						/>
 
-						<p className="text-xs text-slate-500">
+						<p className="text-xs text-black/45">
 							Maximum:{" "}
-							<span className="font-medium text-cyan-700">
+							<span className="font-medium text-[#466cf3]">
 								{maxInputSize.toLocaleString("id-ID")}
 							</span>{" "}
 							records
@@ -222,8 +333,10 @@ export default function ExperimentConfig({
 					{/* Run Experiment */}
 					<Button
 						onClick={runExperiment}
-						disabled={loading || running}
-						className="h-11 min-w-[180px] bg-blue-600 px-6 text-sm font-medium text-white shadow-md shadow-blue-600/20 transition-all duration-200 hover:scale-[1.02] hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-600/25 disabled:scale-100 disabled:opacity-50"
+						disabled={
+							loading || running || !targetIsValid
+						}
+						className="h-11 min-w-[180px] bg-[#e6e51e] px-6 text-sm font-medium text-black transition-all duration-200 hover:scale-[1.02] hover:bg-[#d7d517] disabled:scale-100 disabled:opacity-50"
 					>
 						{running && !fullExperimentRunning ? (
 							<Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -240,7 +353,7 @@ export default function ExperimentConfig({
 					<Button
 						onClick={runFullExperiment}
 						disabled={loading || running}
-						className="h-11 min-w-[220px] bg-violet-600 px-6 text-sm font-medium text-white shadow-md shadow-violet-600/20 transition-all duration-200 hover:scale-[1.02] hover:bg-violet-700 hover:shadow-lg hover:shadow-violet-600/25 disabled:scale-100 disabled:opacity-50"
+						className="h-11 min-w-[220px] bg-black px-6 text-sm font-medium text-white transition-all duration-200 hover:scale-[1.02] hover:bg-black/80 disabled:scale-100 disabled:opacity-50"
 					>
 						{fullExperimentRunning ? (
 							<Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -258,7 +371,7 @@ export default function ExperimentConfig({
 						variant="outline"
 						onClick={clearResults}
 						disabled={running}
-						className="h-11 min-w-[150px] border-slate-200 bg-white px-6 text-sm font-medium text-slate-600 transition-all duration-200 hover:scale-[1.02] hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:scale-100"
+						className="h-11 min-w-[150px] border-black/15 bg-white px-6 text-sm font-medium text-black/65 transition-all duration-200 hover:scale-[1.02] hover:border-[#f34646]/40 hover:bg-[#f34646]/10 hover:text-[#f34646] disabled:scale-100"
 					>
 						<Trash2 className="mr-2 h-4 w-4" />
 						Clear Results

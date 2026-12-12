@@ -54,19 +54,19 @@ export default function ExperimentChart({ results }: ExperimentChartProps) {
 		}));
 
 	return (
-		<Card className="overflow-hidden border-blue-100 shadow-sm">
-			<CardHeader className="border-b border-blue-50 bg-gradient-to-r from-blue-50/70 via-white to-purple-50/70">
+		<Card className="overflow-hidden border border-black/5">
+			<CardHeader className="border-b border-black/5 bg-[#e6e6e6]/55">
 				<div className="flex items-center gap-3">
-					<div className="rounded-xl bg-blue-100 p-2.5 text-blue-600">
+					<div className="rounded-[18px] bg-[#466cf3] p-3 text-white">
 						<ChartLine className="h-5 w-5" />
 					</div>
 
 					<div>
-						<CardTitle className="text-lg">
+						<CardTitle className="text-xl">
 							Execution Time Comparison
 						</CardTitle>
 
-						<CardDescription className="mt-1">
+						<CardDescription className="mt-1 text-black/55">
 							Compare the execution time of iterative and
 							recursive Binary Search.
 						</CardDescription>
@@ -77,16 +77,16 @@ export default function ExperimentChart({ results }: ExperimentChartProps) {
 			<CardContent className="p-6">
 				{chartData.length === 0 ? (
 					<div className="flex h-[350px] flex-col items-center justify-center gap-4 text-center">
-						<div className="rounded-2xl bg-gradient-to-br from-blue-100 to-purple-100 p-5">
-							<ChartLine className="h-8 w-8 text-blue-600" />
+						<div className="rounded-[36px] bg-[#e6e51e] p-5">
+							<ChartLine className="h-8 w-8 text-black" />
 						</div>
 
 						<div>
-							<h3 className="font-semibold text-slate-800">
+							<h3 className="font-semibold text-black">
 								No chart data available
 							</h3>
 
-							<p className="mt-1 max-w-sm text-sm text-slate-500">
+							<p className="mt-1 max-w-sm text-sm text-black/55">
 								Run experiments to generate the comparison chart
 								and visualize the performance of both
 								algorithms.
@@ -106,7 +106,7 @@ export default function ExperimentChart({ results }: ExperimentChartProps) {
 								}}
 							>
 								<CartesianGrid
-									stroke="#E2E8F0"
+									stroke="#CCCCCC"
 									strokeDasharray="4 4"
 									vertical={false}
 								/>
@@ -120,17 +120,17 @@ export default function ExperimentChart({ results }: ExperimentChartProps) {
 									}
 									tick={{
 										fontSize: 12,
-										fill: "#64748B",
+										fill: "#545454",
 									}}
 									axisLine={{
-										stroke: "#CBD5E1",
+										stroke: "#CCCCCC",
 									}}
 									tickLine={false}
 									label={{
 										value: "Input Size (n)",
 										position: "insideBottom",
 										offset: -10,
-										fill: "#64748B",
+										fill: "#545454",
 										fontSize: 12,
 									}}
 								/>
@@ -138,7 +138,7 @@ export default function ExperimentChart({ results }: ExperimentChartProps) {
 								<YAxis
 									tick={{
 										fontSize: 12,
-										fill: "#64748B",
+										fill: "#545454",
 									}}
 									axisLine={false}
 									tickLine={false}
@@ -146,7 +146,7 @@ export default function ExperimentChart({ results }: ExperimentChartProps) {
 										value: "Execution Time (µs)",
 										angle: -90,
 										position: "insideLeft",
-										fill: "#64748B",
+										fill: "#545454",
 										fontSize: 12,
 									}}
 								/>
@@ -161,7 +161,7 @@ export default function ExperimentChart({ results }: ExperimentChartProps) {
 										padding: "12px",
 									}}
 									labelStyle={{
-										color: "#1E293B",
+										color: "#000000",
 										fontWeight: 600,
 										marginBottom: "8px",
 									}}
@@ -182,7 +182,7 @@ export default function ExperimentChart({ results }: ExperimentChartProps) {
 										paddingTop: "20px",
 									}}
 									formatter={(value) => (
-										<span className="text-sm font-medium text-slate-600">
+										<span className="text-sm font-medium text-black/65">
 											{value}
 										</span>
 									)}
@@ -193,17 +193,17 @@ export default function ExperimentChart({ results }: ExperimentChartProps) {
 									type="monotone"
 									dataKey="iterative"
 									name="Iterative Binary Search"
-									stroke="#2563EB"
+									stroke="#466cf3"
 									strokeWidth={3}
 									dot={{
 										r: 5,
 										fill: "#FFFFFF",
-										stroke: "#2563EB",
+										stroke: "#466cf3",
 										strokeWidth: 2.5,
 									}}
 									activeDot={{
 										r: 8,
-										fill: "#2563EB",
+										fill: "#466cf3",
 										stroke: "#FFFFFF",
 										strokeWidth: 3,
 									}}
@@ -214,17 +214,17 @@ export default function ExperimentChart({ results }: ExperimentChartProps) {
 									type="monotone"
 									dataKey="recursive"
 									name="Recursive Binary Search"
-									stroke="#9333EA"
+									stroke="#f34646"
 									strokeWidth={3}
 									dot={{
 										r: 5,
 										fill: "#FFFFFF",
-										stroke: "#9333EA",
+										stroke: "#f34646",
 										strokeWidth: 2.5,
 									}}
 									activeDot={{
 										r: 8,
-										fill: "#9333EA",
+										fill: "#f34646",
 										stroke: "#FFFFFF",
 										strokeWidth: 3,
 									}}

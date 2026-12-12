@@ -31,8 +31,8 @@ export default function ExperimentProgress({
 		<Card
 			className={`overflow-hidden border transition-all duration-300 ${
 				fullExperiment
-					? "border-violet-200 bg-gradient-to-br from-violet-50/70 via-white to-purple-50/50"
-					: "border-blue-200 bg-gradient-to-br from-blue-50/70 via-white to-cyan-50/50"
+					? "border-[#f34646]/25 bg-[#f34646]/10"
+					: "border-[#466cf3]/25 bg-[#466cf3]/10"
 			}`}
 		>
 			<CardContent className="space-y-6 p-5">
@@ -42,21 +42,21 @@ export default function ExperimentProgress({
 						<div
 							className={`rounded-xl p-3 ${
 								fullExperiment
-									? "bg-violet-100 text-violet-600"
-									: "bg-blue-100 text-blue-600"
+									? "bg-[#f34646] text-white"
+									: "bg-[#466cf3] text-white"
 							}`}
 						>
 							<Activity className="h-5 w-5 animate-pulse" />
 						</div>
 
 						<div>
-							<h3 className="font-semibold text-slate-900">
+							<h3 className="font-semibold text-black">
 								{fullExperiment
 									? "Full Experiment in Progress"
 									: "Experiment in Progress"}
 							</h3>
 
-							<p className="text-sm text-slate-500">
+							<p className="text-sm text-black/55">
 								Collecting algorithm performance measurements
 							</p>
 						</div>
@@ -65,8 +65,8 @@ export default function ExperimentProgress({
 					<Badge
 						className={`animate-pulse border ${
 							fullExperiment
-								? "border-violet-200 bg-violet-100 text-violet-700 hover:bg-violet-100"
-								: "border-blue-200 bg-blue-100 text-blue-700 hover:bg-blue-100"
+								? "border-[#f34646]/20 bg-[#f34646]/10 text-[#f34646] hover:bg-[#f34646]/10"
+								: "border-[#466cf3]/20 bg-[#466cf3]/10 text-[#466cf3] hover:bg-[#466cf3]/10"
 						}`}
 					>
 						<Loader2 className="mr-1 h-3 w-3 animate-spin" />
@@ -77,15 +77,15 @@ export default function ExperimentProgress({
 				{/* Progress */}
 				<div className="space-y-3">
 					<div className="flex items-center justify-between text-sm">
-						<span className="font-medium text-slate-600">
+						<span className="font-medium text-black/65">
 							Experiment Progress
 						</span>
 
 						<span
 							className={`font-semibold ${
 								fullExperiment
-									? "text-violet-700"
-									: "text-blue-700"
+									? "text-[#f34646]"
+									: "text-[#466cf3]"
 							}`}
 						>
 							{progress.toLocaleString("id-ID")} /{" "}
@@ -97,10 +97,10 @@ export default function ExperimentProgress({
 					<div className="relative">
 						<Progress
 							value={percentage}
-							className={`h-3 overflow-hidden rounded-full bg-slate-200 [&>div]:transition-all [&>div]:duration-500 ${
+							className={`h-3 overflow-hidden rounded-full bg-black/10 [&>div]:transition-all [&>div]:duration-500 ${
 								fullExperiment
-									? "[&>div]:bg-gradient-to-r [&>div]:from-violet-500 [&>div]:to-purple-500"
-									: "[&>div]:bg-gradient-to-r [&>div]:from-blue-500 [&>div]:to-cyan-500"
+									? "[&>div]:bg-[#f34646]"
+									: "[&>div]:bg-[#466cf3]"
 							}`}
 						/>
 					</div>
@@ -109,14 +109,14 @@ export default function ExperimentProgress({
 						<span
 							className={`font-medium ${
 								fullExperiment
-									? "text-violet-600"
-									: "text-blue-600"
+									? "text-[#f34646]"
+									: "text-[#466cf3]"
 							}`}
 						>
 							{percentage.toFixed(0)}% completed
 						</span>
 
-						<span className="text-slate-500">
+						<span className="text-black/45">
 							{Math.max(total - progress, 0).toLocaleString(
 								"id-ID",
 							)}{" "}
@@ -179,36 +179,36 @@ function ProgressStep({
 	const isBlue = color === "blue";
 
 	const activeStyle = isBlue
-		? "border-blue-200 bg-blue-50 shadow-sm shadow-blue-100"
-		: "border-violet-200 bg-violet-50 shadow-sm shadow-violet-100";
+		? "border-[#466cf3]/20 bg-[#466cf3]/10"
+		: "border-[#f34646]/20 bg-[#f34646]/10";
 
 	const completedStyle =
-		"border-emerald-200 bg-emerald-50";
+		"border-[#e6e51e]/60 bg-[#e6e51e]/25";
 
 	const pendingStyle =
-		"border-slate-200 bg-white/70";
+		"border-black/10 bg-white/70";
 
 	const iconStyle =
 		status === "completed"
-			? "text-emerald-500"
+			? "text-black"
 			: status === "active"
 				? isBlue
-					? "text-blue-500"
-					: "text-violet-500"
-				: "text-slate-400";
+					? "text-[#466cf3]"
+					: "text-[#f34646]"
+				: "text-black/35";
 
 	const titleStyle =
 		status === "completed"
-			? "text-emerald-700"
+			? "text-black"
 			: status === "active"
 				? isBlue
-					? "text-blue-700"
-					: "text-violet-700"
-				: "text-slate-500";
+					? "text-[#466cf3]"
+					: "text-[#f34646]"
+				: "text-black/55";
 
 	return (
 		<div
-			className={`rounded-xl border p-3 transition-all duration-300 ${
+			className={`rounded-[36px] border p-3 transition-all duration-300 ${
 				status === "completed"
 					? completedStyle
 					: status === "active"
@@ -242,7 +242,7 @@ function ProgressStep({
 				</span>
 			</div>
 
-			<p className="mt-2 text-xs text-slate-500">
+			<p className="mt-2 text-xs text-black/55">
 				{description}
 			</p>
 
@@ -250,12 +250,12 @@ function ProgressStep({
 			{status === "active" && (
 				<div
 					className={`mt-3 h-1 w-full overflow-hidden rounded-full ${
-						isBlue ? "bg-blue-100" : "bg-violet-100"
+						isBlue ? "bg-[#466cf3]/10" : "bg-[#f34646]/10"
 					}`}
 				>
 					<div
 						className={`h-full w-1/2 animate-pulse rounded-full ${
-							isBlue ? "bg-blue-500" : "bg-violet-500"
+							isBlue ? "bg-[#466cf3]" : "bg-[#f34646]"
 						}`}
 					/>
 				</div>

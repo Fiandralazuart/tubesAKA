@@ -1,59 +1,59 @@
 # 🔍 Binary Search Lab
 
-**Binary Search Lab** is a web-based application developed as part of the *Tugas Besar Analisis dan Kompleksitas Algoritma (AKA)*. This application is designed to demonstrate, analyze, and compare the performance of **Iterative Binary Search** and **Recursive Binary Search** through interactive experiments and execution-time benchmarking.
+**Binary Search Lab** adalah aplikasi berbasis web yang dikembangkan sebagai bagian dari *Tugas Besar Analisis dan Kompleksitas Algoritma (AKA)*. Aplikasi ini dirancang untuk mendemonstrasikan, menganalisis, dan membandingkan kinerja **Binary Search Iteratif** serta **Binary Search Rekursif** melalui eksperimen interaktif dan pengukuran waktu eksekusi.
 
-The application allows users to experiment with different dataset sizes, search fields, and target values to observe how both algorithms perform.
-
----
-
-## ✨ Features
-
-- **Iterative Binary Search**  
-  Search implementation using iteration and looping.
-
-- **Recursive Binary Search**  
-  Search implementation using recursive function calls.
-
-- **Interactive Experiment**  
-  Run a single experiment by selecting a field, target value, and input size.
-
-- **Full Experiment**  
-  Perform multiple experiments automatically to compare algorithm performance across different input sizes.
-
-- **Performance Benchmarking**  
-  Measure and compare the execution time of Iterative and Recursive Binary Search.
-
-- **Performance Visualization**  
-  Visualize execution-time comparisons through interactive charts.
-
-- **Experiment Results**  
-  View recorded experiment results, including execution time, search index, and result verification.
-
-- **Performance Summary**  
-  Compare average execution times, identify the faster algorithm, and observe the speed advantage based on completed experiments.
-
-- **Dataset Overview**  
-  Display dataset information, including total records, total columns, and maximum input size.
+Aplikasi ini memungkinkan pengguna bereksperimen dengan berbagai ukuran dataset, field pencarian, dan nilai target untuk mengamati kinerja kedua algoritma.
 
 ---
 
-## 🛠️ Tech Stack
+## ✨ Fitur
 
-- **Next.js** – React framework for web application development
-- **React** – UI library
-- **TypeScript** – Type-safe JavaScript
-- **Tailwind CSS** – Utility-first CSS framework
-- **shadcn/ui** – UI components
-- **Recharts** – Data visualization and charts
-- **Lucide React** – Icon library
+- **Binary Search Iteratif**  
+  Implementasi pencarian menggunakan iterasi dan perulangan.
+
+- **Binary Search Rekursif**  
+  Implementasi pencarian menggunakan pemanggilan fungsi secara rekursif.
+
+- **Eksperimen Interaktif**  
+  Jalankan satu eksperimen dengan memilih field, nilai target, dan ukuran input.
+
+- **Eksperimen Penuh**  
+  Jalankan beberapa eksperimen secara otomatis untuk membandingkan kinerja algoritma pada berbagai ukuran input.
+
+- **Pengukuran Kinerja**  
+  Ukur dan bandingkan waktu eksekusi Binary Search Iteratif dan Rekursif.
+
+- **Visualisasi Kinerja**  
+  Visualisasikan perbandingan waktu eksekusi melalui grafik interaktif.
+
+- **Hasil Eksperimen**  
+  Lihat hasil eksperimen yang tersimpan, termasuk waktu eksekusi, indeks pencarian, dan verifikasi hasil.
+
+- **Ringkasan Kinerja**  
+  Bandingkan rata-rata waktu eksekusi, tentukan algoritma yang lebih cepat, dan lihat keunggulan kecepatannya berdasarkan eksperimen yang telah selesai.
+
+- **Ringkasan Dataset**  
+  Tampilkan informasi dataset, termasuk total baris, total kolom, dan ukuran input maksimum.
+
+---
+
+## 🛠️ Teknologi
+
+- **Next.js** – Framework React untuk pengembangan aplikasi web
+- **React** – Library UI
+- **TypeScript** – JavaScript dengan tipe yang aman
+- **Tailwind CSS** – Framework CSS berbasis utility
+- **shadcn/ui** – Komponen UI
+- **Recharts** – Visualisasi data dan grafik
+- **Lucide React** – Library ikon
 
 ---
 
 ## 📊 Dataset
 
-This application uses the `healthcare_dataset.csv` dataset.
+Aplikasi ini menggunakan dataset `healthcare_dataset.csv`.
 
-The dataset is stored locally in the project's public directory:
+Dataset disimpan secara lokal di direktori public proyek:
 
 ```text
 public/
@@ -61,55 +61,55 @@ public/
     └── healthcare_dataset.csv
 ```
 
-The dataset is loaded directly by the application and used as the data source for Binary Search experiments.
+Dataset dimuat langsung oleh aplikasi dan digunakan sebagai sumber data untuk eksperimen Binary Search.
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Memulai
 
-### Prerequisites
+### Prasyarat
 
-Make sure you have installed:
+Pastikan perangkat telah memasang:
 
 - Node.js
 - npm
 
-You can verify your installation by running:
+Anda dapat memeriksa instalasi dengan menjalankan:
 
 ```bash
 node -v
 npm -v
 ```
 
-### Installation
+### Instalasi
 
-Clone this repository:
+Clone repository ini:
 
 ```bash
 git clone https://github.com/USERNAME/tubes-aka.git
 ```
 
-Navigate to the project directory:
+Masuk ke direktori proyek:
 
 ```bash
 cd tubes-aka
 ```
 
-Install dependencies:
+Pasang dependency:
 
 ```bash
 npm install
 ```
 
-### Run Development Server
+### Menjalankan Server Pengembangan
 
-Start the development server:
+Jalankan server pengembangan:
 
 ```bash
 npm run dev
 ```
 
-Open your browser and visit:
+Buka browser dan kunjungi:
 
 ```text
 http://localhost:3000
@@ -117,55 +117,60 @@ http://localhost:3000
 
 ---
 
-## 🧪 How to Use
+## 🧪 Cara Menggunakan
 
-### 1. View Dataset Overview
+### 1. Melihat Ringkasan Dataset
 
-Explore the dataset information, including:
+Lihat informasi dataset, termasuk:
 
-- Total records
-- Total columns
-- Maximum input size
+- Total baris
+- Total kolom
+- Ukuran input maksimum
 
-### 2. Configure an Experiment
+### 2. Mengatur Eksperimen
 
-Select the parameters for your experiment:
+Pilih parameter eksperimen:
 
-- **Field** – The column used for searching
-- **Target** – The value to search for
-- **Input Size** – The number of records used in the experiment
+- **Field** – Kolom yang digunakan untuk pencarian
+- **Target** – Nilai yang dicari
+- **Ukuran Input** – Jumlah baris yang digunakan dalam eksperimen
 
-### 3. Run an Experiment
+### 3. Menjalankan Satu Eksperimen
 
-Click **Run Experiment** to execute Iterative and Recursive Binary Search using the selected configuration.
+Klik **Run Experiment** untuk menjalankan Binary Search Iteratif dan Rekursif dengan konfigurasi yang dipilih.
 
-The application will record:
+Aplikasi akan menyimpan:
 
-- Iterative execution time
-- Recursive execution time
-- Iterative search result
-- Recursive search result
-- Result verification status
+- Waktu eksekusi iteratif
+- Waktu eksekusi rekursif
+- Hasil pencarian iteratif
+- Hasil pencarian rekursif
+- Status verifikasi hasil
 
-### 4. Run Full Experiment
+### 4. Menjalankan Eksperimen Penuh
 
-Click **Run Full Experiment** to conduct experiments automatically across multiple input sizes.
+Klik **Run Full Experiment** untuk menjalankan eksperimen secara otomatis pada beberapa ukuran input.
 
-This allows users to observe and compare the performance of both algorithms under different input sizes.
+Hal ini memungkinkan pengguna mengamati dan membandingkan kinerja kedua algoritma pada berbagai ukuran input.
 
-### 5. Analyze the Results
+### 5. Menganalisis Hasil
 
-Use the performance chart and experiment results to analyze:
+Gunakan grafik kinerja dan hasil eksperimen untuk menganalisis:
 
-- Execution-time differences
-- Performance trends as input size increases
-- Which algorithm is faster
-- Average execution time
-- Speed advantage
-- Search result consistency
+- Perbedaan waktu eksekusi
+- Tren kinerja saat ukuran input bertambah
+- Algoritma yang lebih cepat
+- Rata-rata waktu eksekusi
+- Keunggulan kecepatan
+- Konsistensi hasil pencarian
 
 ---
 
-## 📁 Project Structure
+## 📁 Struktur Proyek
 
 ```text
+src/
+├── app/
+├── components/
+└── lib/
+```
