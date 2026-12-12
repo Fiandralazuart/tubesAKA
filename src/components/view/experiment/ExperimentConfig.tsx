@@ -282,6 +282,11 @@ export default function ExperimentConfig({
 												}`}
 											>
 												<span
+													className={
+														target === selectedTarget
+															? "target-option-text target-option-text--selected"
+															: "target-option-text"
+													}
 													style={{
 														color:
 															target === selectedTarget
@@ -294,6 +299,10 @@ export default function ExperimentConfig({
 														forcedColorAdjust: "none",
 														opacity: 1,
 														visibility: "visible",
+														textShadow:
+															target === selectedTarget
+																? "0 0 0 #f34646"
+																: "0 0 0 #374151",
 													}}
 												>
 													{target}
@@ -301,7 +310,17 @@ export default function ExperimentConfig({
 											</button>
 										))
 									) : (
-										<p className="px-4 py-3 text-sm text-black/45">
+										<p
+											className="target-option-text px-4 py-3 text-sm"
+											style={{
+												color: "#374151",
+												WebkitTextFillColor: "#374151",
+												forcedColorAdjust: "none",
+												opacity: 1,
+												visibility: "visible",
+												textShadow: "0 0 0 #374151",
+											}}
+										>
 											No matching target found
 										</p>
 									)}

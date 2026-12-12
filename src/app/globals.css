@@ -140,3 +140,18 @@
 			@apply font-heading;
 		}
 }
+
+.target-option-text {
+		color: #374151 !important;
+		-webkit-text-fill-color: #374151 !important;
+		forced-color-adjust: none;
+		opacity: 1 !important;
+		visibility: visible !important;
+		text-shadow: 0 0 0 #374151;
+}
+
+.target-option-text--selected {
+		color: #f34646 !important;
+		-webkit-text-fill-color: #f34646 !important;
+		text-shadow: 0 0 0 #f34646;
+}
