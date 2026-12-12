@@ -146,7 +146,7 @@ export default function ExperimentConfig({
 									<SelectItem
 										key={header}
 										value={header}
-										className="cursor-pointer focus:bg-[#466cf3]/10 focus:text-[#466cf3]"
+										className="cursor-pointer data-highlighted:bg-[#466cf3]/10 data-highlighted:text-[#466cf3]"
 									>
 										{header}
 									</SelectItem>
@@ -242,6 +242,17 @@ export default function ExperimentConfig({
 												key={target}
 												type="button"
 												role="option"
+												style={{
+													color:
+														target === selectedTarget
+															? "#f34646"
+															: "#374151",
+													WebkitTextFillColor:
+														target === selectedTarget
+															? "#f34646"
+															: "#374151",
+													forcedColorAdjust: "none",
+												}}
 												aria-selected={
 													target === selectedTarget
 												}
@@ -266,11 +277,27 @@ export default function ExperimentConfig({
 												}}
 												className={`w-full rounded-[16px] px-4 py-2.5 text-left text-sm transition-colors hover:bg-[#f34646]/10 hover:text-[#f34646] ${
 													target === selectedTarget
-														? "bg-[#f34646]/10 text-[#f34646]"
-														: "text-black/70"
+														? "bg-[#f34646]/10"
+														: ""
 												}`}
 											>
-												{target}
+												<span
+													style={{
+														color:
+															target === selectedTarget
+																? "#f34646"
+																: "#374151",
+														WebkitTextFillColor:
+															target === selectedTarget
+																? "#f34646"
+																: "#374151",
+														forcedColorAdjust: "none",
+														opacity: 1,
+														visibility: "visible",
+													}}
+												>
+													{target}
+												</span>
 											</button>
 										))
 									) : (
