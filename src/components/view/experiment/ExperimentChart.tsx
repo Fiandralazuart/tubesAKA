@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import type { ExperimentHistory } from "@/components/hooks/useExperiment";
 
 import {
@@ -22,74 +23,124 @@ import {
 } from "recharts";
 
 import { ChartLine } from "lucide-react";
+import { ExperimentScenario } from "@/components/lib/benchmark/benchmark";
 
 interface ExperimentChartProps {
 	results: ExperimentHistory[];
 }
 
+const scenarios: (ExperimentScenario | "All")[] = [
+	"All",
+	"Single",
+	"Best Case",
+	"Average Case",
+	"Worst Case",
+];
+
 export default function ExperimentChart({ results }: ExperimentChartProps) {
-	/*
-	 * Jika terdapat beberapa eksperimen dengan input size
-	 * yang sama, gunakan hasil eksperimen terbaru.
-	 */
-	const latestResults = new Map<number, ExperimentHistory>();
+	const [selectedScenario, setSelectedScenario] = useState<
+		ExperimentScenario | "All"
+	>("All");
 
-	for (const result of results) {
-		const existing = latestResults.get(result.inputSize);
+	const chartData = useMemo(() => {
+		const latestResults = new Map<string, ExperimentHistory>();
 
-		if (
-			!existing ||
-			result.timestamp.getTime() > existing.timestamp.getTime()
-		) {
-			latestResults.set(result.inputSize, result);
+		for (const result of results) {
+			const key = `${result.inputSize}-${result.scenario}`;
+			const existing = latestResults.get(key);
+
+			if (
+				!existing ||
+				result.timestamp.getTime() > existing.timestamp.getTime()
+			) {
+				latestResults.set(key, result);
+			}
 		}
-	}
 
-	const chartData = Array.from(latestResults.values())
-		.sort((a, b) => a.inputSize - b.inputSize)
-		.map((result) => ({
-			inputSize: result.inputSize,
-			iterative: result.iterativeTime,
-			recursive: result.recursiveTime,
-		}));
+		return Array.from(latestResults.values())
+			.filter(
+				(result) =>
+					selectedScenario === "All" ||
+					result.scenario === selectedScenario,
+			)
+			.sort((a, b) => a.inputSize - b.inputSize)
+			.map((result) => ({
+				inputSize: result.inputSize,
+				iterative: result.iterativeTime,
+				recursive: result.recursiveTime,
+				scenario: result.scenario,
+			}));
+	}, [results, selectedScenario]);
 
 	return (
-		<Card className="overflow-hidden border border-black/5">
-			<CardHeader className="border-b border-black/5 bg-[#e6e6e6]/55">
-				<div className="flex items-center gap-3">
-					<div className="rounded-[18px] bg-[#466cf3] p-3 text-white">
-						<ChartLine className="h-5 w-5" />
+		<Card className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+			<CardHeader className="border-b border-gray-100 px-6 py-5">
+				<div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+					<div className="flex items-center gap-3">
+						<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#466cf3] text-white">
+							<ChartLine className="h-5 w-5" />
+						</div>
+
+						<div>
+							<CardTitle className="text-base font-semibold text-gray-900">
+								Execution Time Comparison
+							</CardTitle>
+
+							<CardDescription className="mt-1 text-sm text-gray-500">
+								Compare the execution time of iterative and
+								recursive Binary Search.
+							</CardDescription>
+						</div>
 					</div>
 
-					<div>
-						<CardTitle className="text-xl">
-							Execution Time Comparison
-						</CardTitle>
+					<div className="flex items-center gap-2">
+						<label
+							htmlFor="scenario-filter"
+							className="whitespace-nowrap text-xs font-medium text-gray-500"
+						>
+							Scenario
+						</label>
 
-						<CardDescription className="mt-1 text-black/55">
-							Compare the execution time of iterative and
-							recursive Binary Search.
-						</CardDescription>
+						<select
+							id="scenario-filter"
+							value={selectedScenario}
+							onChange={(event) =>
+								setSelectedScenario(
+									event.target.value as
+										| ExperimentScenario
+										| "All",
+								)
+							}
+							className="h-9 rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 outline-none transition focus:border-[#466cf3] focus:ring-2 focus:ring-[#466cf3]/10"
+						>
+							{scenarios.map((scenario) => (
+								<option key={scenario} value={scenario}>
+									{scenario}
+								</option>
+							))}
+						</select>
 					</div>
 				</div>
 			</CardHeader>
 
-			<CardContent className="p-6">
+			<CardContent className="p-5 sm:p-6">
 				{chartData.length === 0 ? (
-					<div className="flex h-[350px] flex-col items-center justify-center gap-4 text-center">
-						<div className="rounded-[36px] bg-[#e6e51e] p-5">
-							<ChartLine className="h-8 w-8 text-black" />
-						</div>
+					<div className="flex min-h-[320px] items-center justify-center rounded-lg border border-dashed border-gray-200 bg-gray-50/70 px-5 py-10">
+						<div className="flex max-w-sm flex-col items-center text-center">
+							<div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-[#f1f2a8] text-gray-900">
+								<ChartLine
+									className="h-7 w-7"
+									strokeWidth={1.8}
+								/>
+							</div>
 
-						<div>
-							<h3 className="font-semibold text-black">
+							<h3 className="text-sm font-semibold text-gray-900">
 								No chart data available
 							</h3>
 
-							<p className="mt-1 max-w-sm text-sm text-black/55">
-								Run experiments to generate the comparison chart
-								and visualize the performance of both
-								algorithms.
+							<p className="mt-2 text-sm leading-relaxed text-gray-500">
+								Run an experiment to generate the comparison
+								chart for this scenario.
 							</p>
 						</div>
 					</div>
@@ -99,14 +150,14 @@ export default function ExperimentChart({ results }: ExperimentChartProps) {
 							<LineChart
 								data={chartData}
 								margin={{
-									top: 20,
+									top: 15,
 									right: 20,
-									left: 15,
-									bottom: 20,
+									left: 10,
+									bottom: 15,
 								}}
 							>
 								<CartesianGrid
-									stroke="#CCCCCC"
+									stroke="#E5E7EB"
 									strokeDasharray="4 4"
 									vertical={false}
 								/>
@@ -114,39 +165,41 @@ export default function ExperimentChart({ results }: ExperimentChartProps) {
 								<XAxis
 									dataKey="inputSize"
 									type="number"
+									scale="linear"
 									domain={["dataMin", "dataMax"]}
 									tickFormatter={(value) =>
 										Number(value).toLocaleString("id-ID")
 									}
 									tick={{
-										fontSize: 12,
-										fill: "#545454",
+										fontSize: 11,
+										fill: "#6B7280",
 									}}
-									axisLine={{
-										stroke: "#CCCCCC",
-									}}
+									axisLine={{ stroke: "#E5E7EB" }}
 									tickLine={false}
 									label={{
 										value: "Input Size (n)",
 										position: "insideBottom",
-										offset: -10,
-										fill: "#545454",
+										offset: -8,
+										fill: "#6B7280",
 										fontSize: 12,
 									}}
 								/>
 
 								<YAxis
 									tick={{
-										fontSize: 12,
-										fill: "#545454",
+										fontSize: 11,
+										fill: "#6B7280",
 									}}
 									axisLine={false}
 									tickLine={false}
+									tickFormatter={(value) =>
+										Number(value).toFixed(2)
+									}
 									label={{
 										value: "Execution Time (µs)",
 										angle: -90,
 										position: "insideLeft",
-										fill: "#545454",
+										fill: "#6B7280",
 										fontSize: 12,
 									}}
 								/>
@@ -154,16 +207,16 @@ export default function ExperimentChart({ results }: ExperimentChartProps) {
 								<Tooltip
 									contentStyle={{
 										backgroundColor: "#FFFFFF",
-										border: "1px solid #E2E8F0",
-										borderRadius: "12px",
+										border: "1px solid #E5E7EB",
+										borderRadius: "8px",
 										boxShadow:
-											"0 4px 12px rgba(15, 23, 42, 0.08)",
-										padding: "12px",
+											"0 4px 12px rgba(0, 0, 0, 0.06)",
+										padding: "10px 12px",
 									}}
 									labelStyle={{
-										color: "#000000",
+										color: "#111827",
 										fontWeight: 600,
-										marginBottom: "8px",
+										marginBottom: "6px",
 									}}
 									labelFormatter={(value) =>
 										`Input Size: ${Number(value).toLocaleString("id-ID")}`
@@ -179,59 +232,65 @@ export default function ExperimentChart({ results }: ExperimentChartProps) {
 								<Legend
 									verticalAlign="bottom"
 									wrapperStyle={{
-										paddingTop: "20px",
+										paddingTop: "15px",
 									}}
 									formatter={(value) => (
-										<span className="text-sm font-medium text-black/65">
+										<span className="text-xs font-medium text-gray-600">
 											{value}
 										</span>
 									)}
 								/>
 
-								{/* Iterative */}
 								<Line
 									type="monotone"
 									dataKey="iterative"
 									name="Iterative Binary Search"
-									stroke="#466cf3"
-									strokeWidth={3}
+									stroke="#466CF3"
+									strokeWidth={2.5}
 									dot={{
-										r: 5,
+										r: 4,
 										fill: "#FFFFFF",
-										stroke: "#466cf3",
-										strokeWidth: 2.5,
+										stroke: "#466CF3",
+										strokeWidth: 2,
 									}}
 									activeDot={{
-										r: 8,
-										fill: "#466cf3",
+										r: 6,
+										fill: "#466CF3",
 										stroke: "#FFFFFF",
-										strokeWidth: 3,
+										strokeWidth: 2,
 									}}
 								/>
 
-								{/* Recursive */}
 								<Line
 									type="monotone"
 									dataKey="recursive"
 									name="Recursive Binary Search"
-									stroke="#f34646"
-									strokeWidth={3}
+									stroke="#F34646"
+									strokeWidth={2.5}
 									dot={{
-										r: 5,
+										r: 4,
 										fill: "#FFFFFF",
-										stroke: "#f34646",
-										strokeWidth: 2.5,
+										stroke: "#F34646",
+										strokeWidth: 2,
 									}}
 									activeDot={{
-										r: 8,
-										fill: "#f34646",
+										r: 6,
+										fill: "#F34646",
 										stroke: "#FFFFFF",
-										strokeWidth: 3,
+										strokeWidth: 2,
 									}}
 								/>
 							</LineChart>
 						</ResponsiveContainer>
 					</div>
+				)}
+
+				{chartData.length > 0 && (
+					<p className="mt-3 text-xs text-gray-400">
+						Showing {chartData.length} data points
+						{selectedScenario !== "All" &&
+							` for ${selectedScenario}`}
+					</p>
 				)}
 			</CardContent>
 		</Card>

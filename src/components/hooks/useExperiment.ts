@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+
 import {
 	BenchmarkResult,
 	runExperiment as executeBenchmark,
+	runFullExperiment as executeFullBenchmark,
 } from "../lib/benchmark/benchmark";
+
 import { loadDataset } from "../lib/dataset/csv";
 import { compareValues } from "../lib/algorithms/binarySearch";
 
@@ -22,9 +25,8 @@ export function useExperiment() {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 
-	const [selectedField, setSelectedField] = useState("");
+	const [selectedField, setSelectedField] = useState("Name");
 	const [selectedTarget, setSelectedTarget] = useState("");
-
 	const [inputSize, setInputSize] = useState(1000);
 
 	const [results, setResults] = useState<ExperimentHistory[]>([]);
@@ -32,10 +34,8 @@ export function useExperiment() {
 
 	const [fullExperimentRunning, setFullExperimentRunning] = useState(false);
 	const [experimentProgress, setExperimentProgress] = useState(0);
-
 	const [experimentTotal, setExperimentTotal] = useState(0);
 
-	// Load dataset ketika hook pertama kali digunakan
 	useEffect(() => {
 		async function initializeDataset() {
 			try {
@@ -46,13 +46,7 @@ export function useExperiment() {
 
 				setHeaders(dataset.headers);
 				setRows(dataset.rows);
-
-				// Field default
-				if (dataset.headers.length > 0) {
-					setSelectedField(dataset.headers[0]);
-				}
-
-				// Input size default
+				setSelectedField("Name");
 				setInputSize(Math.min(1000, dataset.rows.length));
 			} catch (err) {
 				setError(
@@ -66,83 +60,62 @@ export function useExperiment() {
 		initializeDataset();
 	}, []);
 
-	// Nilai unik berdasarkan field dan input size yang dipilih
+	const nameColumnIndex = headers.indexOf("Name");
+
 	const targetOptions = useMemo(() => {
-		if (!selectedField || headers.length === 0 || rows.length === 0) {
+		if (nameColumnIndex < 0 || rows.length === 0) {
 			return [];
 		}
 
-		const columnIndex = headers.indexOf(selectedField);
-
-		if (columnIndex === -1) {
-			return [];
-		}
-
-		// Ambil hanya data sesuai input size
-		const selectedRows = rows.slice(0, inputSize);
-
-		// Ambil nilai field dari data yang digunakan
 		const uniqueValues = new Set(
-			selectedRows
-				.map((row) => row[columnIndex])
-				.filter((value) => value !== ""),
+			rows
+				.slice(0, inputSize)
+				.map((row) => row[nameColumnIndex] ?? "")
+				.filter((value) => value.trim() !== ""),
 		);
 
-		// Urutkan nilai
-		return Array.from(uniqueValues).sort((a, b) => {
-			const numberA = Number(a);
-			const numberB = Number(b);
+		return Array.from(uniqueValues).sort(compareValues);
+	}, [rows, nameColumnIndex, inputSize]);
 
-			const isNumeric =
-				a.trim() !== "" &&
-				b.trim() !== "" &&
-				Number.isFinite(numberA) &&
-				Number.isFinite(numberB);
-
-			if (isNumeric) {
-				return numberA - numberB;
-			}
-
-			return a.localeCompare(b, "en", {
-				sensitivity: "base",
-			});
-		});
-	}, [rows, headers, selectedField, inputSize]);
-
-	// Ketika field berubah, pilih target default
 	useEffect(() => {
 		if (targetOptions.length === 0) {
 			setSelectedTarget("");
 			return;
 		}
 
-		// Pilih nilai tengah dari daftar target
-		const middleIndex = Math.floor(targetOptions.length / 2);
+		if (!targetOptions.includes(selectedTarget)) {
+			setSelectedTarget(
+				targetOptions[Math.floor(targetOptions.length / 2)],
+			);
+		}
+	}, [targetOptions, selectedTarget]);
 
-		setSelectedTarget(targetOptions[middleIndex]);
-	}, [targetOptions]);
-
-	// Menjalankan eksperimen
 	function runExperiment() {
-		if (!selectedField || !selectedTarget) {
-			setError("Field dan target harus dipilih");
+		if (running) return;
+
+		if (nameColumnIndex < 0) {
+			setError("Kolom Name tidak ditemukan.");
 			return;
 		}
 
 		if (inputSize < 2 || inputSize > rows.length) {
-			setError("Input size tidak valid");
+			setError("Input size tidak valid.");
 			return;
 		}
 
-		try {
-			setRunning(true);
-			setError(null);
+		if (!targetOptions.includes(selectedTarget)) {
+			setError("Silakan pilih nama yang tersedia.");
+			return;
+		}
 
-			// Jalankan benchmark
+		setError(null);
+		setRunning(true);
+
+		try {
 			const result = executeBenchmark(
 				rows,
 				headers,
-				selectedField,
+				"Name",
 				inputSize,
 				selectedTarget,
 			);
@@ -153,12 +126,12 @@ export function useExperiment() {
 				timestamp: new Date(),
 			};
 
-			setResults((previousResults) => [...previousResults, history]);
+			setResults((previous) => [...previous, history]);
 		} catch (err) {
 			setError(
 				err instanceof Error
 					? err.message
-					: "Eksperimen gagal dijalankan",
+					: "Eksperimen gagal dijalankan.",
 			);
 		} finally {
 			setRunning(false);
@@ -166,21 +139,15 @@ export function useExperiment() {
 	}
 
 	async function runFullExperiment() {
-		if (!selectedField || rows.length === 0) {
-			setError("Dataset atau field belum siap.");
-			return;
-		}
+		if (running || fullExperimentRunning) return;
 
-		const columnIndex = headers.indexOf(selectedField);
-
-		if (columnIndex === -1) {
-			setError("Field tidak ditemukan.");
+		if (nameColumnIndex < 0 || rows.length === 0) {
+			setError("Dataset atau kolom Name belum tersedia.");
 			return;
 		}
 
 		const predefinedSizes = [100, 500, 1000, 5000, 10000, 25000, 55500];
 
-		// Sesuaikan dengan ukuran dataset
 		const experimentSizes = [
 			...new Set(
 				predefinedSizes
@@ -189,60 +156,41 @@ export function useExperiment() {
 			),
 		];
 
+		if (experimentSizes.length === 0) {
+			setError("Dataset tidak memiliki cukup data.");
+			return;
+		}
+
 		setExperimentTotal(experimentSizes.length);
+		setExperimentProgress(0);
 		setFullExperimentRunning(true);
 		setRunning(true);
-		setExperimentProgress(0);
 		setError(null);
 
 		try {
 			for (let i = 0; i < experimentSizes.length; i++) {
 				const currentSize = experimentSizes[i];
 
-				// Ambil data sesuai ukuran eksperimen
-				const currentRows = rows.slice(0, currentSize);
-
-				// Ambil nilai unik dari field yang digunakan
-				const values = [
-					...new Set(
-						currentRows
-							.map((row) => row[columnIndex])
-							.filter((value) => value !== ""),
-					),
-				].sort((a, b) => compareValues(a, b));
-
-				if (values.length === 0) {
-					continue;
-				}
-
-				// Pilih target di tengah nilai unik
-				// const target = values[Math.floor(values.length / 2)];
-				const target = values[values.length - 1];
-
 				setInputSize(currentSize);
-				setSelectedTarget(target);
 
-				// Jalankan benchmark
-				const result = executeBenchmark(
+				const benchmarkResults = executeFullBenchmark(
 					rows,
 					headers,
-					selectedField,
+					"Name",
 					currentSize,
-					target,
 				);
 
-				const history: ExperimentHistory = {
-					...result,
-					id: crypto.randomUUID(),
-					timestamp: new Date(),
-				};
+				const histories: ExperimentHistory[] = benchmarkResults.map(
+					(result) => ({
+						...result,
+						id: crypto.randomUUID(),
+						timestamp: new Date(),
+					}),
+				);
 
-				// Simpan hasil langsung
-				setResults((previousResults) => [...previousResults, history]);
-
+				setResults((previous) => [...previous, ...histories]);
 				setExperimentProgress(i + 1);
 
-				// Beri browser kesempatan untuk update UI
 				await new Promise((resolve) => setTimeout(resolve, 0));
 			}
 		} catch (err) {
@@ -255,37 +203,31 @@ export function useExperiment() {
 		}
 	}
 
-	// Menghapus seluruh history eksperimen
 	function clearResults() {
 		setResults([]);
 	}
 
-	// Menghapus satu eksperimen
 	function removeResult(id: string) {
-		setResults((previousResults) =>
-			previousResults.filter((result) => result.id !== id),
-		);
+		setResults((previous) => previous.filter((result) => result.id !== id));
 	}
 
-	// Dataset statistics
-	const datasetStats = useMemo(() => {
-		return {
+	const datasetStats = useMemo(
+		() => ({
 			totalRows: rows.length,
 			totalColumns: headers.length,
 			maxInputSize: rows.length,
-		};
-	}, [rows, headers]);
+		}),
+		[rows, headers],
+	);
 
 	return {
-		// Dataset
 		headers,
 		rows,
 		loading,
 		error,
 		datasetStats,
 
-		// Controls
-		selectedField,
+		selectedField: "Name",
 		setSelectedField,
 
 		selectedTarget,
@@ -296,18 +238,15 @@ export function useExperiment() {
 		inputSize,
 		setInputSize,
 
-		// Experiment
 		results,
 		running,
 		runExperiment,
 
-		// Full Experiment
 		runFullExperiment,
 		fullExperimentRunning,
 		experimentProgress,
 		experimentTotal,
 
-		// History management
 		clearResults,
 		removeResult,
 	};

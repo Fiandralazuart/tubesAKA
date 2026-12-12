@@ -2,6 +2,8 @@
 
 import type { ExperimentHistory } from "@/components/hooks/useExperiment";
 
+import type { LucideIcon } from "lucide-react";
+
 import {
 	Card,
 	CardContent,
@@ -14,8 +16,16 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "@/components/ui/table";
+
+import {
 	Trash2,
-	Database,
 	Clock,
 	CheckCircle2,
 	XCircle,
@@ -23,12 +33,20 @@ import {
 	Trophy,
 	Zap,
 } from "lucide-react";
+import { ExperimentScenario } from "@/components/lib/benchmark/benchmark";
 
 interface ExperimentResultsProps {
 	results: ExperimentHistory[];
 	removeResult: (id: string) => void;
 	clearResults: () => void;
 }
+
+const scenarioStyles: Record<ExperimentScenario, string> = {
+	Single: "border-gray-200 bg-gray-100 text-gray-600",
+	"Best Case": "border-emerald-200 bg-emerald-50 text-emerald-700",
+	"Average Case": "border-blue-200 bg-blue-50 text-blue-700",
+	"Worst Case": "border-rose-200 bg-rose-50 text-rose-700",
+};
 
 export default function ExperimentResults({
 	results,
@@ -87,72 +105,69 @@ export default function ExperimentResults({
 		slowerAverage > 0 ? (timeDifference / slowerAverage) * 100 : 0;
 
 	return (
-		<Card className="overflow-hidden border border-black/5">
-			{/* Header */}
-			<CardHeader className="border-b border-black/5 bg-[#e6e6e6]/55">
+		<Card className="overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm">
+			<CardHeader className="border-b border-gray-100 px-5 py-4">
 				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 					<div className="flex items-center gap-3">
-						<div className="rounded-[18px] bg-[#466cf3] p-3 text-white">
+						<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#466cf3] text-white">
 							<FlaskConical className="h-5 w-5" />
 						</div>
 
 						<div>
-							<CardTitle className="text-lg">
+							<CardTitle className="text-base font-semibold text-gray-900">
 								Experiment Results
 							</CardTitle>
-
-							<CardDescription className="mt-1">
+							<CardDescription className="mt-1 text-sm text-gray-500">
 								Performance measurements and search results for
 								each experiment.
 							</CardDescription>
 						</div>
 					</div>
 
-					<Badge className="w-fit border-[#466cf3]/20 bg-[#466cf3]/10 text-[#466cf3] hover:bg-[#466cf3]/10">
+					<Badge
+						variant="outline"
+						className="w-fit rounded-sm border-[#466cf3]/20 bg-[#466cf3]/10 px-2.5 py-1 text-xs font-medium text-[#466cf3]"
+					>
 						{results.length} Experiment
 						{results.length !== 1 ? "s" : ""}
 					</Badge>
 				</div>
 			</CardHeader>
 
-			<CardContent className="space-y-5 p-5">
+			<CardContent className="space-y-5 p-4 sm:p-5">
 				{results.length === 0 ? (
 					<EmptyResults />
 				) : (
 					<>
-						{/* Performance Summary */}
-						<div className="space-y-4">
+						<section className="space-y-3">
 							<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
 								<div>
-									<h3 className="text-base font-semibold text-black">
+									<h3 className="text-base font-semibold text-gray-900">
 										Performance Summary
 									</h3>
-
-									<p className="text-sm text-black/55">
+									<p className="text-sm text-gray-500">
 										Comparison based on all recorded
-										experiments
+										experiments.
 									</p>
 								</div>
 
-								<Badge className="w-fit border-[#e6e51e]/70 bg-[#e6e51e] text-black hover:bg-[#e6e51e]">
-									<CheckCircle2 className="mr-1 h-3.5 w-3.5" />
+								<Badge className="w-fit rounded-sm border border-[#d6d51a] bg-[#e6e51e] px-2.5 py-1 text-xs font-medium text-black hover:bg-[#e6e51e]">
+									<CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
 									{results.length} Experiments Completed
 								</Badge>
 							</div>
 
-							<div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-								{/* Winner */}
-								<div className="relative overflow-hidden rounded-[36px] border border-black/5 bg-[#e6e51e] p-5">
-									<div className="absolute -right-4 -top-4 opacity-10">
-										<Trophy className="h-24 w-24 text-black" />
+							<div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+								<div className="relative overflow-hidden rounded-md border border-[#d6d51a] bg-[#e6e51e] p-4">
+									<div className="absolute -right-3 -top-3 opacity-[0.08]">
+										<Trophy className="h-20 w-20 text-black" />
 									</div>
 
 									<div className="relative">
 										<div className="mb-3 flex items-center gap-2">
-											<div className="rounded-[18px] bg-black p-2 text-[#e6e51e]">
+											<div className="flex h-8 w-8 items-center justify-center rounded-md bg-black text-[#e6e51e]">
 												<Trophy className="h-4 w-4" />
 											</div>
-
 											<p className="text-sm font-medium text-black/65">
 												Faster Algorithm
 											</p>
@@ -161,91 +176,54 @@ export default function ExperimentResults({
 										<h3 className="text-2xl font-bold text-black">
 											{fasterAlgorithm}
 										</h3>
-
-										<p className="mt-1 text-xs text-black/55">
+										<p className="mt-1 text-xs text-black/60">
 											Based on average execution time
 										</p>
 									</div>
 								</div>
 
-								{/* Iterative Average */}
-								<div className="rounded-[36px] border border-black/5 bg-[#466cf3]/10 p-5">
+								<MetricCard
+									title="Iterative Average"
+									value={iterativeAverage.toFixed(4)}
+									description={`Won ${iterativeWins} out of ${results.length} experiments`}
+									icon={Clock}
+									color="blue"
+								/>
+
+								<MetricCard
+									title="Recursive Average"
+									value={recursiveAverage.toFixed(4)}
+									description={`Won ${recursiveWins} out of ${results.length} experiments`}
+									icon={Clock}
+									color="rose"
+								/>
+
+								<div className="rounded-md border border-gray-200 bg-white p-4">
 									<div className="mb-3 flex items-center gap-2">
-										<div className="rounded-[18px] bg-[#466cf3] p-2 text-white">
-											<Clock className="h-4 w-4" />
-										</div>
-
-										<p className="text-sm font-medium text-[#466cf3]">
-											Iterative Average
-										</p>
-									</div>
-
-									<h3 className="text-2xl font-bold text-[#466cf3]">
-										{iterativeAverage.toFixed(4)}
-										<span className="ml-1 text-sm font-medium">
-											µs
-										</span>
-									</h3>
-
-									<p className="mt-1 text-xs text-black/55">
-										Won {iterativeWins} out of{" "}
-										{results.length} experiments
-									</p>
-								</div>
-
-								{/* Recursive Average */}
-								<div className="rounded-[36px] border border-black/5 bg-[#f34646]/10 p-5">
-									<div className="mb-3 flex items-center gap-2">
-										<div className="rounded-[18px] bg-[#f34646] p-2 text-white">
-											<Clock className="h-4 w-4" />
-										</div>
-
-										<p className="text-sm font-medium text-[#f34646]">
-											Recursive Average
-										</p>
-									</div>
-
-									<h3 className="text-2xl font-bold text-[#f34646]">
-										{recursiveAverage.toFixed(4)}
-										<span className="ml-1 text-sm font-medium">
-											µs
-										</span>
-									</h3>
-
-									<p className="mt-1 text-xs text-black/55">
-										Won {recursiveWins} out of{" "}
-										{results.length} experiments
-									</p>
-								</div>
-
-								{/* Speed Advantage */}
-								<div className="rounded-[36px] border border-black/5 bg-white p-5">
-									<div className="mb-3 flex items-center gap-2">
-										<div className="rounded-[18px] bg-black p-2 text-[#e6e51e]">
+										<div className="flex h-8 w-8 items-center justify-center rounded-md bg-gray-900 text-[#e6e51e]">
 											<Zap className="h-4 w-4" />
 										</div>
-
-										<p className="text-sm font-medium text-black/65">
+										<p className="text-sm font-medium text-gray-600">
 											Speed Advantage
 										</p>
 									</div>
 
-									<h3 className="text-2xl font-bold text-black">
+									<h3 className="text-2xl font-bold text-gray-900">
 										{fasterAlgorithm === "Tie"
 											? "Equal"
 											: `${speedup.toFixed(2)}×`}
 									</h3>
 
-									<p className="mt-1 text-xs text-black/55">
+									<p className="mt-1 text-xs text-gray-500">
 										{fasterAlgorithm === "Tie"
 											? "Both algorithms have similar average performance"
 											: `${fasterAlgorithm} is ${fasterPercentage.toFixed(2)}% faster`}
 									</p>
 								</div>
 							</div>
-						</div>
-						{/* Summary */}
-						<div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+						</section>
+
+						<section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
 							<SummaryCard
 								title="Total Experiments"
 								value={results.length}
@@ -266,158 +244,149 @@ export default function ExperimentResults({
 								icon={XCircle}
 								color="rose"
 							/>
-						</div>
+						</section>
 
-						{/* Table */}
-						<div className="overflow-x-auto rounded-[36px] border border-black/10">
-							<table className="w-full min-w-[1100px] text-sm">
-								<thead>
-									<tr className="border-b bg-[#e6e6e6]/55">
-										<th className="p-3 text-left font-semibold text-black/65">
-											#
-										</th>
+						<section className="space-y-3">
+							<div className="flex items-center justify-between">
+								<div>
+									<h3 className="text-sm font-semibold text-gray-900">
+										Experiment Records
+									</h3>
+									<p className="text-xs text-gray-500">
+										Detailed results for each scenario.
+									</p>
+								</div>
 
-										<th className="p-3 text-left font-semibold text-black/65">
-											Field
-										</th>
+								<span className="text-xs text-gray-500">
+									{results.length} records
+								</span>
+							</div>
 
-										<th className="p-3 text-left font-semibold text-black/65">
-											Target
-										</th>
+							<div className="overflow-hidden rounded-md border border-gray-200">
+								<Table>
+									<TableHeader>
+										<TableRow className="bg-gray-50 hover:bg-gray-50">
+											<TableHead className="w-10 text-xs">
+												#
+											</TableHead>
+											<TableHead className="text-xs">
+												Scenario
+											</TableHead>
+											<TableHead className="text-xs">
+												Target
+											</TableHead>
+											<TableHead className="text-right text-xs">
+												Input
+											</TableHead>
+											<TableHead className="text-right text-xs text-[#466cf3]">
+												Iterative (µs)
+											</TableHead>
+											<TableHead className="text-right text-xs text-[#f34646]">
+												Recursive (µs)
+											</TableHead>
+											<TableHead className="text-right text-xs">
+												Index
+											</TableHead>
+											<TableHead className="text-center text-xs">
+												Status
+											</TableHead>
+											<TableHead className="w-12 text-center text-xs">
+												Action
+											</TableHead>
+										</TableRow>
+									</TableHeader>
 
-										<th className="p-3 text-right font-semibold text-black/65">
-											Input Size
-										</th>
+									<TableBody>
+										{results.map((result, index) => {
+											const isMatch =
+												result.iterativeResult ===
+												result.recursiveResult;
 
-										<th className="p-3 text-right font-semibold text-[#466cf3]">
-											Iterative (µs)
-										</th>
+											return (
+												<TableRow key={result.id}>
+													<TableCell className="text-xs text-gray-400">
+														{index + 1}
+													</TableCell>
 
-										<th className="p-3 text-right font-semibold text-[#f34646]">
-											Recursive (µs)
-										</th>
+													<TableCell>
+														<Badge
+															variant="outline"
+															className={`whitespace-nowrap rounded-sm px-1.5 py-1 text-[10px] font-semibold ${scenarioStyles[result.scenario]}`}
+														>
+															{result.scenario}
+														</Badge>
+													</TableCell>
 
-										<th className="p-3 text-right font-semibold text-black/65">
-											Iterative Index
-										</th>
-
-										<th className="p-3 text-right font-semibold text-black/65">
-											Recursive Index
-										</th>
-
-										<th className="p-3 text-center font-semibold text-black/65">
-											Status
-										</th>
-
-										<th className="p-3 text-center font-semibold text-black/65">
-											Action
-										</th>
-									</tr>
-								</thead>
-
-								<tbody>
-									{results.map((result, index) => {
-										const isMatch =
-											result.iterativeResult ===
-											result.recursiveResult;
-
-										return (
-											<tr
-												key={result.id}
-												className="border-b transition-colors duration-200 hover:bg-[#e6e51e]/10"
-											>
-												{/* Number */}
-												<td className="p-3 text-black/35">
-													{index + 1}
-												</td>
-
-												{/* Field */}
-												<td className="p-3 font-medium text-black/70">
-													{result.field}
-												</td>
-
-												{/* Target */}
-												<td className="max-w-[220px] p-3">
-													<div
-														className="truncate text-black/60"
+													<TableCell
+														className="max-w-32 truncate text-xs text-gray-600"
 														title={result.target}
 													>
 														{result.target}
-													</div>
-												</td>
+													</TableCell>
 
-												{/* Input Size */}
-												<td className="p-3 text-right font-medium text-black/70">
-													{result.inputSize.toLocaleString(
-														"id-ID",
-													)}
-												</td>
+													<TableCell className="whitespace-nowrap text-right text-xs font-medium">
+														{result.inputSize.toLocaleString(
+															"id-ID",
+														)}
+													</TableCell>
 
-												{/* Iterative */}
-												<td className="p-3 text-right font-mono font-medium text-[#466cf3]">
-													{result.iterativeTime.toFixed(
-														4,
-													)}
-												</td>
+													<TableCell className="whitespace-nowrap text-right font-mono text-xs font-medium text-[#466cf3]">
+														{result.iterativeTime.toFixed(
+															4,
+														)}
+													</TableCell>
 
-												{/* Recursive */}
-												<td className="p-3 text-right font-mono font-medium text-[#f34646]">
-													{result.recursiveTime.toFixed(
-														4,
-													)}
-												</td>
+													<TableCell className="whitespace-nowrap text-right font-mono text-xs font-medium text-[#f34646]">
+														{result.recursiveTime.toFixed(
+															4,
+														)}
+													</TableCell>
 
-												{/* Iterative Index */}
-												<td className="p-3 text-right font-mono text-black/60">
-													{result.iterativeResult}
-												</td>
+													<TableCell className="whitespace-nowrap text-right font-mono text-xs text-gray-600">
+														{result.iterativeResult}
+													</TableCell>
 
-												{/* Recursive Index */}
-												<td className="p-3 text-right font-mono text-black/60">
-													{result.recursiveResult}
-												</td>
+													<TableCell className="text-center">
+														{isMatch ? (
+															<Badge className="rounded-sm border border-[#d6d51a] bg-[#e6e51e] px-1.5 py-1 text-[9px] font-semibold text-black hover:bg-[#e6e51e]">
+																MATCH
+															</Badge>
+														) : (
+															<Badge
+																variant="outline"
+																className="rounded-sm border-red-200 bg-red-50 px-1.5 py-1 text-[9px] font-semibold text-red-600"
+															>
+																MISMATCH
+															</Badge>
+														)}
+													</TableCell>
 
-												{/* Status */}
-												<td className="p-3 text-center">
-													{isMatch ? (
-														<Badge className="border border-[#e6e51e]/70 bg-[#e6e51e] text-black hover:bg-[#e6e51e]">
-															<CheckCircle2 className="mr-1 h-3 w-3" />
-															MATCH
-														</Badge>
-													) : (
-														<Badge className="border border-[#f34646]/30 bg-[#f34646]/10 text-[#f34646] hover:bg-[#f34646]/10">
-															<XCircle className="mr-1 h-3 w-3" />
-															MISMATCH
-														</Badge>
-													)}
-												</td>
+													<TableCell className="text-center">
+														<Button
+															size="icon"
+															variant="ghost"
+															onClick={() =>
+																removeResult(
+																	result.id,
+																)
+															}
+															title="Delete experiment"
+															aria-label={`Delete experiment ${index + 1}`}
+															className="h-7 w-7 rounded-sm text-gray-400 hover:bg-red-50 hover:text-red-600"
+														>
+															<Trash2 className="h-3.5 w-3.5" />
+														</Button>
+													</TableCell>
+												</TableRow>
+											);
+										})}
+									</TableBody>
+								</Table>
+							</div>
+						</section>
 
-												{/* Action */}
-												<td className="p-3 text-center">
-													<Button
-														size="icon"
-														variant="ghost"
-														onClick={() =>
-															removeResult(
-																result.id,
-															)
-														}
-														title="Delete experiment"
-														className="h-8 w-8 rounded-[30px] text-black/35 transition-colors hover:bg-[#f34646]/10 hover:text-[#f34646]"
-													>
-														<Trash2 className="h-4 w-4" />
-													</Button>
-												</td>
-											</tr>
-										);
-									})}
-								</tbody>
-							</table>
-						</div>
-
-						{/* Footer */}
-						<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-							<p className="text-xs text-black/55">
+						<div className="flex flex-col gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+							<p className="text-xs text-gray-500">
 								Showing {results.length} recorded experiments
 							</p>
 
@@ -425,9 +394,9 @@ export default function ExperimentResults({
 								variant="outline"
 								size="sm"
 								onClick={clearResults}
-								className="border-[#f34646]/30 text-[#f34646] transition-colors hover:bg-[#f34646]/10 hover:text-[#f34646]"
+								className="h-9 w-fit rounded-md border-red-200 bg-white px-3 text-xs font-medium text-red-600 hover:bg-red-50 hover:text-red-700"
 							>
-								<Trash2 className="mr-2 h-4 w-4" />
+								<Trash2 className="mr-2 h-3.5 w-3.5" />
 								Clear All Results
 							</Button>
 						</div>
@@ -438,85 +407,120 @@ export default function ExperimentResults({
 	);
 }
 
-/* =========================================
-   SUMMARY CARD
-========================================= */
-
-interface SummaryCardProps {
+interface MetricCardProps {
 	title: string;
-	value: number;
-	icon: React.ElementType;
-	color: "blue" | "emerald" | "rose";
+	value: string;
+	description: string;
+	icon: LucideIcon;
+	color: "blue" | "rose";
 }
 
-function SummaryCard({ title, value, icon: Icon, color }: SummaryCardProps) {
+function MetricCard({
+	title,
+	value,
+	description,
+	icon: Icon,
+	color,
+}: MetricCardProps) {
 	const styles = {
 		blue: {
-			card: "border-[#466cf3]/20 bg-[#466cf3]/10",
+			card: "border-[#466cf3]/15 bg-[#466cf3]/10",
 			icon: "bg-[#466cf3] text-white",
+			title: "text-[#466cf3]",
 			value: "text-[#466cf3]",
 		},
-		emerald: {
-			card: "border-[#e6e51e]/50 bg-[#e6e51e]/20",
-			icon: "bg-[#e6e51e] text-black",
-			value: "text-black",
-		},
 		rose: {
-			card: "border-[#f34646]/20 bg-[#f34646]/10",
+			card: "border-[#f34646]/15 bg-[#f34646]/10",
 			icon: "bg-[#f34646] text-white",
-			value: "text-[#f34646]",
+			title: "text-[#e34646]",
+			value: "text-[#e34646]",
 		},
 	};
 
 	const style = styles[color];
 
 	return (
-		<div
-			className={`rounded-[36px] border p-4 transition-all duration-200 hover:-translate-y-0.5 ${style.card}`}
-		>
-			<div className="flex items-center justify-between">
-				<div>
-					<p className="text-xs font-medium text-black/55">
-						{title}
-					</p>
-
-					<p className={`mt-2 text-2xl font-bold ${style.value}`}>
-						{value.toLocaleString("id-ID")}
-					</p>
+		<div className={`rounded-md border p-4 ${style.card}`}>
+			<div className="mb-3 flex items-center gap-2">
+				<div
+					className={`flex h-8 w-8 items-center justify-center rounded-md ${style.icon}`}
+				>
+					<Icon className="h-4 w-4" />
 				</div>
 
-				<div className={`rounded-xl p-3 ${style.icon}`}>
-					<Icon className="h-5 w-5" />
-				</div>
+				<p className={`text-sm font-medium ${style.title}`}>{title}</p>
 			</div>
+
+			<h3 className={`text-2xl font-bold ${style.value}`}>
+				{value}
+				<span className="ml-1 text-sm font-medium">µs</span>
+			</h3>
+
+			<p className="mt-1 text-xs text-gray-500">{description}</p>
 		</div>
 	);
 }
 
-/* =========================================
-   EMPTY STATE
-========================================= */
+interface SummaryCardProps {
+	title: string;
+	value: number;
+	icon: LucideIcon;
+	color: "blue" | "emerald" | "rose";
+}
+
+function SummaryCard({ title, value, icon: Icon, color }: SummaryCardProps) {
+	const styles = {
+		blue: {
+			card: "border-[#466cf3]/15 bg-[#466cf3]/5",
+			icon: "bg-[#466cf3] text-white",
+			value: "text-[#466cf3]",
+		},
+		emerald: {
+			card: "border-emerald-200 bg-emerald-50",
+			icon: "bg-emerald-600 text-white",
+			value: "text-emerald-700",
+		},
+		rose: {
+			card: "border-rose-200 bg-rose-50",
+			icon: "bg-rose-600 text-white",
+			value: "text-rose-700",
+		},
+	};
+
+	const style = styles[color];
+
+	return (
+		<div className={`rounded-md border p-4 ${style.card}`}>
+			<div className="mb-3 flex items-center gap-2">
+				<div
+					className={`flex h-8 w-8 items-center justify-center rounded-md ${style.icon}`}
+				>
+					<Icon className="h-4 w-4" />
+				</div>
+
+				<p className="text-sm font-medium text-gray-600">{title}</p>
+			</div>
+
+			<h3 className={`text-2xl font-bold ${style.value}`}>{value}</h3>
+		</div>
+	);
+}
 
 function EmptyResults() {
 	return (
-		<div className="flex flex-col items-center justify-center rounded-[36px] border border-dashed border-black/15 bg-[#e6e6e6]/45 py-16 text-center">
-			<div className="mb-4 rounded-[36px] bg-[#e6e51e] p-5">
-				<Database className="h-7 w-7 text-black" />
+		<div className="flex flex-col items-center justify-center rounded-md border border-dashed border-gray-300 bg-gray-50 px-4 py-12 text-center">
+			<div className="mb-3 flex h-12 w-12 items-center justify-center rounded-md bg-gray-100">
+				<FlaskConical className="h-6 w-6 text-gray-400" />
 			</div>
 
-			<h3 className="font-semibold text-black">
-				No experiment results yet
+			<h3 className="text-sm font-semibold text-gray-900">
+				No Experiment Results
 			</h3>
 
-			<p className="mt-2 max-w-sm text-sm leading-relaxed text-black/55">
-				Configure your experiment and run Binary Search to collect
-				performance measurements. Your results will appear here.
+			<p className="mt-1 max-w-sm text-xs text-gray-500">
+				Run a single experiment or full experiment to see performance
+				comparisons here.
 			</p>
-
-			<div className="mt-5 flex items-center gap-2 rounded-full bg-white px-3 py-2 text-xs text-black/55">
-				<Clock className="h-3.5 w-3.5 text-[#466cf3]" />
-				Results will appear here
-			</div>
 		</div>
 	);
 }

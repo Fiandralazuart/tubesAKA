@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
 	Card,
@@ -15,14 +15,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
-
-import {
 	Play,
 	FlaskConical,
 	Trash2,
@@ -30,31 +22,24 @@ import {
 	Settings2,
 	Search,
 	X,
+	Check,
 } from "lucide-react";
 
 interface ExperimentConfigProps {
 	headers: string[];
-
 	selectedField: string;
 	setSelectedField: (field: string) => void;
-
 	selectedTarget: string;
 	setSelectedTarget: (target: string) => void;
-
 	targetOptions: string[];
-
 	inputSize: number;
 	setInputSize: (size: number) => void;
-
 	maxInputSize: number;
-
 	running: boolean;
 	fullExperimentRunning: boolean;
-
 	runExperiment: () => void;
 	runFullExperiment: () => void;
 	clearResults: () => void;
-
 	loading?: boolean;
 }
 
@@ -77,34 +62,70 @@ export default function ExperimentConfig({
 }: ExperimentConfigProps) {
 	const [targetQuery, setTargetQuery] = useState("");
 	const [targetListOpen, setTargetListOpen] = useState(false);
+	const searchContainerRef = useRef<HTMLDivElement>(null);
+
+	const nameFieldAvailable = headers.includes("Name");
+
+	useEffect(() => {
+		if (nameFieldAvailable && selectedField !== "Name") {
+			setSelectedField("Name");
+		}
+	}, [nameFieldAvailable, selectedField, setSelectedField]);
+
+	useEffect(() => {
+		const handleOutsideClick = (event: MouseEvent) => {
+			if (
+				searchContainerRef.current &&
+				!searchContainerRef.current.contains(event.target as Node)
+			) {
+				setTargetListOpen(false);
+			}
+		};
+
+		document.addEventListener("mousedown", handleOutsideClick);
+
+		return () => {
+			document.removeEventListener("mousedown", handleOutsideClick);
+		};
+	}, []);
 
 	const filteredTargets = useMemo(() => {
 		const normalizedQuery = targetQuery.trim().toLowerCase();
 
-		return targetOptions
-			.filter((target) =>
-				target.toLowerCase().includes(normalizedQuery),
-			)
-			.slice(0, 50);
+		return targetOptions.filter((target) =>
+			target.toLowerCase().includes(normalizedQuery),
+		);
 	}, [targetOptions, targetQuery]);
 
-	const targetIsValid = targetOptions.includes(selectedTarget);
+	const targetIsValid =
+		selectedTarget.length > 0 && targetOptions.includes(selectedTarget);
+
+	const handleSelectTarget = (target: string) => {
+		setSelectedTarget(target);
+		setTargetQuery(target);
+		setTargetListOpen(false);
+	};
+
+	const handleClearTarget = () => {
+		setTargetQuery("");
+		setSelectedTarget("");
+		setTargetListOpen(true);
+	};
 
 	return (
-		<Card className="overflow-hidden border border-black/5 bg-white">
-			<CardHeader>
+		<Card className="overflow-visible rounded-lg border border-gray-200 bg-white shadow-sm">
+			<CardHeader className="border-b border-gray-100 px-5 py-5">
 				<div className="flex items-center gap-3">
-					{/* Configuration Icon */}
-					<div className="rounded-[18px] bg-[#e6e51e] p-3 text-black">
+					<div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#e6e51e] text-black">
 						<Settings2 className="h-5 w-5" />
 					</div>
 
 					<div>
-						<CardTitle className="text-xl text-black">
+						<CardTitle className="text-base font-semibold text-gray-900">
 							Experiment Configuration
 						</CardTitle>
 
-						<CardDescription className="mt-1 text-black/55">
+						<CardDescription className="mt-1 text-sm text-gray-500">
 							Configure the parameters for your Binary Search
 							experiment.
 						</CardDescription>
@@ -112,61 +133,69 @@ export default function ExperimentConfig({
 				</div>
 			</CardHeader>
 
-			<CardContent className="space-y-6">
-				{/* Configuration Inputs */}
-				<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-					{/* Search Field */}
-					<div className="space-y-2 lg:col-start-1 lg:row-start-1">
-						<Label
-							htmlFor="search-field"
-							className="text-sm font-medium text-black/70"
-						>
+			<CardContent className="space-y-6 p-5">
+				<div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+					<div className="space-y-2">
+						<Label className="text-sm font-medium text-gray-700">
 							Search Field
 						</Label>
 
-						<Select
-							value={selectedField}
-							onValueChange={(value) => {
-								if (value !== null) {
-									setSelectedField(value);
-									setTargetQuery("");
-								}
-							}}
-							disabled={loading || running}
-						>
-							<SelectTrigger
-								id="search-field"
-								className="h-11 w-full rounded-[30px] border-black/15 bg-white transition-all hover:border-[#466cf3] focus:ring-2 focus:ring-[#466cf3]/20 focus:ring-offset-0"
-							>
-								<SelectValue placeholder="Select column to search" />
-							</SelectTrigger>
+						<div className="flex h-10 items-center justify-between rounded-md border border-gray-200 bg-gray-50 px-3">
+							<span className="text-sm font-medium text-gray-800">
+								Name
+							</span>
 
-							<SelectContent className="max-h-72">
-								{headers.map((header) => (
-									<SelectItem
-										key={header}
-										value={header}
-										className="cursor-pointer data-highlighted:bg-[#466cf3]/10 data-highlighted:text-[#466cf3]"
-									>
-										{header}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
+							<span className="text-xs font-medium text-gray-500">
+								Fixed Field
+							</span>
+						</div>
 					</div>
 
-					{/* Target Value */}
-					<div className="space-y-2 lg:col-span-2 lg:row-start-2">
+					<div className="space-y-2">
+						<Label
+							htmlFor="input-size"
+							className="text-sm font-medium text-gray-700"
+						>
+							Input Size (n)
+						</Label>
+
+						<Input
+							id="input-size"
+							type="number"
+							min={2}
+							max={maxInputSize}
+							value={inputSize}
+							disabled={loading || running}
+							onChange={(event) => {
+								const value = Number(event.target.value);
+
+								setInputSize(
+									Math.min(maxInputSize, Math.max(2, value)),
+								);
+							}}
+							className="h-10 rounded-md border-gray-200 bg-white focus-visible:border-[#466cf3] focus-visible:ring-2 focus-visible:ring-[#466cf3]/15 focus-visible:ring-offset-0"
+						/>
+
+						<p className="text-xs text-gray-500">
+							Maximum:{" "}
+							<span className="font-medium text-[#466cf3]">
+								{maxInputSize.toLocaleString("id-ID")}
+							</span>{" "}
+							records
+						</p>
+					</div>
+
+					<div className="space-y-2 lg:col-span-2">
 						<Label
 							htmlFor="target-value"
-							className="text-sm font-medium text-black/70"
+							className="text-sm font-medium text-gray-700"
 						>
 							Target Value
 						</Label>
 
-						<div className="grid gap-4 md:grid-cols-[340px_minmax(0,1fr)]">
+						<div ref={searchContainerRef} className="relative">
 							<div className="relative">
-								<Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-black/35" />
+								<Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
 
 								<Input
 									id="target-value"
@@ -185,16 +214,15 @@ export default function ExperimentConfig({
 									aria-expanded={targetListOpen}
 									aria-controls="target-value-options"
 									onFocus={() => setTargetListOpen(true)}
-									onBlur={() => setTargetListOpen(false)}
 									onKeyDown={(event) => {
 										if (
 											event.key === "Enter" &&
 											filteredTargets.length > 0
 										) {
 											event.preventDefault();
-											setTargetQuery(filteredTargets[0]);
-											setSelectedTarget(filteredTargets[0]);
-											setTargetListOpen(false);
+											handleSelectTarget(
+												filteredTargets[0],
+											);
 										}
 
 										if (event.key === "Escape") {
@@ -208,7 +236,7 @@ export default function ExperimentConfig({
 										setSelectedTarget(value);
 										setTargetListOpen(true);
 									}}
-									className="h-11 rounded-[30px] border-black/15 bg-white pl-10 pr-10 transition-all hover:border-[#f34646] focus-visible:ring-2 focus-visible:ring-[#f34646]/20 focus-visible:ring-offset-0"
+									className="h-10 rounded-md border-gray-200 bg-white pl-9 pr-10 focus-visible:border-[#466cf3] focus-visible:ring-2 focus-visible:ring-[#466cf3]/15 focus-visible:ring-offset-0"
 								/>
 
 								{targetQuery.length > 0 && (
@@ -218,12 +246,8 @@ export default function ExperimentConfig({
 										onMouseDown={(event) =>
 											event.preventDefault()
 										}
-										onClick={() => {
-											setTargetQuery("");
-											setSelectedTarget("");
-											setTargetListOpen(true);
-										}}
-										className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-black/40 transition-colors hover:bg-black/5 hover:text-black"
+										onClick={handleClearTarget}
+										className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
 									>
 										<X className="h-4 w-4" />
 									</button>
@@ -234,7 +258,7 @@ export default function ExperimentConfig({
 								<div
 									id="target-value-options"
 									role="listbox"
-									className="max-h-72 w-full overflow-y-auto rounded-[24px] border border-black/10 bg-white p-2 shadow-sm"
+									className="mt-2 max-h-56 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white p-1.5 shadow-md"
 								>
 									{filteredTargets.length > 0 ? (
 										filteredTargets.map((target) => (
@@ -242,85 +266,30 @@ export default function ExperimentConfig({
 												key={target}
 												type="button"
 												role="option"
-												style={{
-													color:
-														target === selectedTarget
-															? "#f34646"
-															: "#374151",
-													WebkitTextFillColor:
-														target === selectedTarget
-															? "#f34646"
-															: "#374151",
-													forcedColorAdjust: "none",
-												}}
 												aria-selected={
 													target === selectedTarget
 												}
 												onMouseDown={(event) =>
 													event.preventDefault()
 												}
-												onKeyDown={(event) => {
-													if (
-														event.key === "Enter" ||
-														event.key === " "
-													) {
-														event.preventDefault();
-														setTargetQuery(target);
-														setSelectedTarget(target);
-														setTargetListOpen(false);
-													}
-												}}
-												onClick={() => {
-													setTargetQuery(target);
-													setSelectedTarget(target);
-													setTargetListOpen(false);
-												}}
-												className={`w-full rounded-[16px] px-4 py-2.5 text-left text-sm transition-colors hover:bg-[#f34646]/10 hover:text-[#f34646] ${
+												onClick={() =>
+													handleSelectTarget(target)
+												}
+												className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm transition-colors ${
 													target === selectedTarget
-														? "bg-[#f34646]/10"
-														: ""
+														? "bg-[#f34646]/10 font-medium text-[#e13e3e]"
+														: "text-gray-700 hover:bg-gray-50"
 												}`}
 											>
-												<span
-													className={
-														target === selectedTarget
-															? "target-option-text target-option-text--selected"
-															: "target-option-text"
-													}
-													style={{
-														color:
-															target === selectedTarget
-																? "#f34646"
-																: "#374151",
-														WebkitTextFillColor:
-															target === selectedTarget
-																? "#f34646"
-																: "#374151",
-														forcedColorAdjust: "none",
-														opacity: 1,
-														visibility: "visible",
-														textShadow:
-															target === selectedTarget
-																? "0 0 0 #f34646"
-																: "0 0 0 #374151",
-													}}
-												>
-													{target}
-												</span>
+												<span>{target}</span>
+
+												{target === selectedTarget && (
+													<Check className="h-4 w-4 shrink-0 text-[#e13e3e]" />
+												)}
 											</button>
 										))
 									) : (
-										<p
-											className="target-option-text px-4 py-3 text-sm"
-											style={{
-												color: "#374151",
-												WebkitTextFillColor: "#374151",
-												forcedColorAdjust: "none",
-												opacity: 1,
-												visibility: "visible",
-												textShadow: "0 0 0 #374151",
-											}}
-										>
+										<p className="px-3 py-3 text-sm text-gray-500">
 											No matching target found
 										</p>
 									)}
@@ -329,60 +298,18 @@ export default function ExperimentConfig({
 						</div>
 
 						{selectedTarget.length > 0 && !targetIsValid && (
-							<p className="text-xs text-[#f34646]">
+							<p className="text-xs text-red-500">
 								Pilih nama yang tersedia dari hasil pencarian.
 							</p>
 						)}
 					</div>
-
-					{/* Input Size */}
-					<div className="space-y-2 lg:col-start-2 lg:row-start-1">
-						<Label
-							htmlFor="input-size"
-							className="text-sm font-medium text-black/70"
-						>
-							Input Size (n)
-						</Label>
-
-						<Input
-							id="input-size"
-							type="number"
-							min={2}
-							max={maxInputSize}
-							value={inputSize}
-							disabled={loading || running}
-							onChange={(event) => {
-								const value = Number(event.target.value);
-
-								setInputSize(
-									Math.min(
-										maxInputSize,
-										Math.max(2, value),
-									),
-								);
-							}}
-							className="h-11 rounded-[30px] border-black/15 bg-white transition-all focus-visible:ring-2 focus-visible:ring-[#466cf3]/20 focus-visible:ring-offset-0"
-						/>
-
-						<p className="text-xs text-black/45">
-							Maximum:{" "}
-							<span className="font-medium text-[#466cf3]">
-								{maxInputSize.toLocaleString("id-ID")}
-							</span>{" "}
-							records
-						</p>
-					</div>
 				</div>
 
-				{/* Action Buttons */}
-				<div className="flex flex-wrap gap-3 pt-2">
-					{/* Run Experiment */}
+				<div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-5">
 					<Button
 						onClick={runExperiment}
-						disabled={
-							loading || running || !targetIsValid
-						}
-						className="h-11 min-w-[180px] bg-[#e6e51e] px-6 text-sm font-medium text-black transition-all duration-200 hover:scale-[1.02] hover:bg-[#d7d517] disabled:scale-100 disabled:opacity-50"
+						disabled={loading || running || !targetIsValid}
+						className="h-10 min-w-[165px] rounded-md bg-[#e6e51e] px-4 text-sm font-semibold text-black shadow-none transition-colors hover:bg-[#d8d817] disabled:cursor-not-allowed disabled:opacity-50"
 					>
 						{running && !fullExperimentRunning ? (
 							<Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -395,11 +322,10 @@ export default function ExperimentConfig({
 							: "Run Experiment"}
 					</Button>
 
-					{/* Run Full Experiment */}
 					<Button
 						onClick={runFullExperiment}
 						disabled={loading || running}
-						className="h-11 min-w-[220px] bg-black px-6 text-sm font-medium text-white transition-all duration-200 hover:scale-[1.02] hover:bg-black/80 disabled:scale-100 disabled:opacity-50"
+						className="h-10 min-w-[190px] rounded-md bg-gray-900 px-4 text-sm font-semibold text-white shadow-none transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
 					>
 						{fullExperimentRunning ? (
 							<Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -412,12 +338,11 @@ export default function ExperimentConfig({
 							: "Run Full Experiment"}
 					</Button>
 
-					{/* Clear Results */}
 					<Button
 						variant="outline"
 						onClick={clearResults}
 						disabled={running}
-						className="h-11 min-w-[150px] border-black/15 bg-white px-6 text-sm font-medium text-black/65 transition-all duration-200 hover:scale-[1.02] hover:border-[#f34646]/40 hover:bg-[#f34646]/10 hover:text-[#f34646] disabled:scale-100"
+						className="h-10 min-w-[135px] rounded-md border-gray-200 bg-white px-4 text-sm font-medium text-gray-600 shadow-none transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
 					>
 						<Trash2 className="mr-2 h-4 w-4" />
 						Clear Results

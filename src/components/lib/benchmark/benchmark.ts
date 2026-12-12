@@ -4,10 +4,17 @@ import {
 	compareValues,
 } from "../algorithms/binarySearch";
 
+export type ExperimentScenario =
+	| "Single"
+	| "Best Case"
+	| "Average Case"
+	| "Worst Case";
+
 export interface BenchmarkResult {
 	inputSize: number;
 	field: string;
 	target: string;
+	scenario: ExperimentScenario;
 	iterativeTime: number;
 	recursiveTime: number;
 	iterativeResult: number;
@@ -16,15 +23,24 @@ export interface BenchmarkResult {
 
 type SearchFunction = (data: string[], target: string) => number;
 
-const WARMUP_COUNT = 1_000;
-const CALIBRATION_COUNT = 500;
-const TARGET_BATCH_DURATION_MS = 10;
-const MEASUREMENT_ROUNDS = 5;
-const MAX_REPETITIONS = 500_000;
+interface TargetInfo {
+	target: string;
+	comparisons: number;
+}
 
-/**
- * Menghitung median.
- */
+const WARMUP_COUNT = 300;
+const CALIBRATION_COUNT = 100;
+const TARGET_BATCH_DURATION_MS = 15;
+const MEASUREMENT_ROUNDS = 7;
+const MAX_REPETITIONS = 100_000;
+const MAX_AVERAGE_TARGETS = 101;
+
+const iterativeSearch: SearchFunction = (data, target) =>
+	binarySearchIterative(data, target, compareValues);
+
+const recursiveSearch: SearchFunction = (data, target) =>
+	binarySearchRecursive(data, target, compareValues);
+
 function calculateMedian(values: number[]): number {
 	const sorted = [...values].sort((a, b) => a - b);
 	const middle = Math.floor(sorted.length / 2);
@@ -36,49 +52,136 @@ function calculateMedian(values: number[]): number {
 	return sorted[middle];
 }
 
-/**
- * Mengukur waktu rata-rata satu pencarian.
- * Hasil dikembalikan dalam microseconds (µs).
- */
+function prepareData(
+	rows: string[][],
+	headers: string[],
+	field: string,
+	inputSize: number,
+): string[] {
+	const columnIndex = headers.indexOf(field);
+
+	if (columnIndex === -1) {
+		throw new Error(`Field "${field}" tidak ditemukan.`);
+	}
+
+	if (inputSize < 2 || inputSize > rows.length) {
+		throw new Error("Input size tidak valid.");
+	}
+
+	const data = rows
+		.slice(0, inputSize)
+		.map((row) => row[columnIndex] ?? "")
+		.filter((value) => value.trim() !== "");
+
+	data.sort(compareValues);
+
+	if (data.length === 0) {
+		throw new Error("Tidak ada data yang dapat diuji.");
+	}
+
+	return data;
+}
+
+function getUniqueTargets(data: string[]): string[] {
+	return [...new Set(data)].sort(compareValues);
+}
+
+function countComparisons(data: string[], target: string): number {
+	let low = 0;
+	let high = data.length - 1;
+	let comparisons = 0;
+
+	while (low <= high) {
+		const mid = Math.floor((low + high) / 2);
+		comparisons++;
+
+		const comparison = compareValues(data[mid], target);
+
+		if (comparison === 0) {
+			return comparisons;
+		}
+
+		if (comparison < 0) {
+			low = mid + 1;
+		} else {
+			high = mid - 1;
+		}
+	}
+
+	return comparisons;
+}
+
+function getTargetInfo(data: string[]): TargetInfo[] {
+	return getUniqueTargets(data).map((target) => ({
+		target,
+		comparisons: countComparisons(data, target),
+	}));
+}
+
+function selectDistributedTargets(
+	targets: string[],
+	maxTargets: number,
+): string[] {
+	if (targets.length <= maxTargets) {
+		return targets;
+	}
+
+	const selected: string[] = [];
+
+	for (let i = 0; i < maxTargets; i++) {
+		const index = Math.round((i * (targets.length - 1)) / (maxTargets - 1));
+
+		selected.push(targets[index]);
+	}
+
+	return [...new Set(selected)];
+}
+
 function measureBatch(
 	searchFunction: SearchFunction,
 	data: string[],
-	target: string,
+	targets: string[],
 	repetitions: number,
 ): number {
+	let sink = 0;
+
 	const start = performance.now();
 
 	for (let i = 0; i < repetitions; i++) {
-		searchFunction(data, target);
+		for (const target of targets) {
+			sink += searchFunction(data, target);
+		}
 	}
 
-	const end = performance.now();
+	const elapsed = performance.now() - start;
 
-	return ((end - start) * 1000) / repetitions;
+	if (sink === Number.MIN_SAFE_INTEGER) {
+		throw new Error("Benchmark measurement failed.");
+	}
+
+	return (elapsed * 1000) / (repetitions * targets.length);
 }
 
-/**
- * Benchmark satu algoritma.
- */
 function benchmarkSearch(
 	searchFunction: SearchFunction,
 	data: string[],
-	target: string,
+	targets: string[],
 ): number {
-	// Warm-up
 	for (let i = 0; i < WARMUP_COUNT; i++) {
-		searchFunction(data, target);
+		for (const target of targets) {
+			searchFunction(data, target);
+		}
 	}
 
-	// Calibration
 	const calibrationStart = performance.now();
 
 	for (let i = 0; i < CALIBRATION_COUNT; i++) {
-		searchFunction(data, target);
+		for (const target of targets) {
+			searchFunction(data, target);
+		}
 	}
 
-	const calibrationEnd = performance.now();
-	const calibrationTime = calibrationEnd - calibrationStart;
+	const calibrationTime = performance.now() - calibrationStart;
 
 	const estimatedRepetitions =
 		calibrationTime > 0
@@ -89,28 +192,84 @@ function benchmarkSearch(
 			: CALIBRATION_COUNT;
 
 	const repetitions = Math.max(
-		CALIBRATION_COUNT,
+		1,
 		Math.min(estimatedRepetitions, MAX_REPETITIONS),
 	);
 
-	// Repeated measurement
 	const measurements: number[] = [];
 
 	for (let round = 0; round < MEASUREMENT_ROUNDS; round++) {
 		measurements.push(
-			measureBatch(searchFunction, data, target, repetitions),
+			measureBatch(searchFunction, data, targets, repetitions),
 		);
 	}
 
 	return calculateMedian(measurements);
 }
 
-/**
- * Menjalankan eksperimen Binary Search.
- *
- * Sorting dilakukan sebelum pengukuran,
- * sehingga yang diukur hanya proses pencarian.
- */
+function benchmarkBoth(
+	data: string[],
+	targets: string[],
+): {
+	iterativeTime: number;
+	recursiveTime: number;
+} {
+	let iterativeTime = 0;
+	let recursiveTime = 0;
+
+	const iterativeFirst = Math.random() < 0.5;
+
+	if (iterativeFirst) {
+		iterativeTime = benchmarkSearch(iterativeSearch, data, targets);
+		recursiveTime = benchmarkSearch(recursiveSearch, data, targets);
+	} else {
+		recursiveTime = benchmarkSearch(recursiveSearch, data, targets);
+		iterativeTime = benchmarkSearch(iterativeSearch, data, targets);
+	}
+
+	return { iterativeTime, recursiveTime };
+}
+
+function createResult(
+	data: string[],
+	field: string,
+	scenario: ExperimentScenario,
+	targets: string[],
+): BenchmarkResult {
+	if (targets.length === 0) {
+		throw new Error(`Target untuk ${scenario} tidak tersedia.`);
+	}
+
+	const representativeTarget = targets[Math.floor(targets.length / 2)];
+
+	const iterativeResult = iterativeSearch(data, representativeTarget);
+	const recursiveResult = recursiveSearch(data, representativeTarget);
+
+	if (
+		iterativeResult === -1 ||
+		recursiveResult === -1 ||
+		iterativeResult !== recursiveResult
+	) {
+		throw new Error("Hasil pencarian kedua algoritma tidak sesuai.");
+	}
+
+	const { iterativeTime, recursiveTime } = benchmarkBoth(data, targets);
+
+	return {
+		inputSize: data.length,
+		field,
+		target:
+			targets.length === 1
+				? targets[0]
+				: `${targets.length} distributed targets`,
+		scenario,
+		iterativeTime,
+		recursiveTime,
+		iterativeResult,
+		recursiveResult,
+	};
+}
+
 export function runExperiment(
 	rows: string[][],
 	headers: string[],
@@ -118,63 +277,56 @@ export function runExperiment(
 	inputSize: number,
 	target: string,
 ): BenchmarkResult {
-	const columnIndex = headers.indexOf(field);
+	const data = prepareData(rows, headers, field, inputSize);
 
-	if (columnIndex === -1) {
-		throw new Error(`Field "${field}" tidak ditemukan.`);
+	if (!data.includes(target)) {
+		throw new Error("Target tidak ditemukan dalam input size ini.");
 	}
 
-	if (inputSize < 1 || inputSize > rows.length) {
-		throw new Error("Input size tidak valid.");
+	return createResult(data, field, "Single", [target]);
+}
+
+export function runFullExperiment(
+	rows: string[][],
+	headers: string[],
+	field: string,
+	inputSize: number,
+): BenchmarkResult[] {
+	const data = prepareData(rows, headers, field, inputSize);
+	const targetInfo = getTargetInfo(data);
+
+	if (targetInfo.length === 0) {
+		throw new Error("Tidak ada target unik yang dapat diuji.");
 	}
 
-	// Mengambil data sesuai input size
-	const selectedRows = rows.slice(0, inputSize);
-
-	// Ekstrak kolom yang akan dicari
-	const data = selectedRows
-		.map((row) => row[columnIndex])
-		.filter((value) => value !== "");
-
-	// Sorting di luar pengukuran
-	data.sort((a, b) => compareValues(a, b));
-
-	const iterativeSearch: SearchFunction = (array, value) =>
-		binarySearchIterative(array, value, compareValues);
-
-	const recursiveSearch: SearchFunction = (array, value) =>
-		binarySearchRecursive(array, value, compareValues);
-
-	// Validasi hasil pencarian
-	const iterativeResult = iterativeSearch(data, target);
-	const recursiveResult = recursiveSearch(data, target);
-
-	if (iterativeResult !== recursiveResult) {
-		throw new Error(
-			"Iterative dan Recursive menghasilkan hasil berbeda.",
-		);
-	}
-
-	// Warm-up dan benchmark
-	const iterativeTime = benchmarkSearch(
-		iterativeSearch,
-		data,
-		target,
+	const minComparisons = Math.min(
+		...targetInfo.map((item) => item.comparisons),
 	);
 
-	const recursiveTime = benchmarkSearch(
-		recursiveSearch,
-		data,
-		target,
+	const maxComparisons = Math.max(
+		...targetInfo.map((item) => item.comparisons),
 	);
 
-	return {
-		inputSize,
-		field,
-		target,
-		iterativeTime,
-		recursiveTime,
-		iterativeResult,
-		recursiveResult,
-	};
+	const bestTargets = targetInfo
+		.filter((item) => item.comparisons === minComparisons)
+		.map((item) => item.target);
+
+	const worstTargets = targetInfo
+		.filter((item) => item.comparisons === maxComparisons)
+		.map((item) => item.target);
+
+	const averageTargets = selectDistributedTargets(
+		targetInfo.map((item) => item.target),
+		MAX_AVERAGE_TARGETS,
+	);
+
+	return [
+		createResult(data, field, "Best Case", [
+			bestTargets[Math.floor(bestTargets.length / 2)],
+		]),
+		createResult(data, field, "Average Case", averageTargets),
+		createResult(data, field, "Worst Case", [
+			worstTargets[Math.floor(worstTargets.length / 2)],
+		]),
+	];
 }
