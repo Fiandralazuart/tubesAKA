@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import type { ExperimentHistory } from "@/components/hooks/useExperiment";
 
 import type { LucideIcon } from "lucide-react";
@@ -48,11 +49,33 @@ const scenarioStyles: Record<ExperimentScenario, string> = {
 	"Worst Case": "border-rose-200 bg-rose-50 text-rose-700",
 };
 
+const scenarioFilters: (ExperimentScenario | "All")[] = [
+	"All",
+	"Single",
+	"Best Case",
+	"Average Case",
+	"Worst Case",
+];
+
 export default function ExperimentResults({
 	results,
 	removeResult,
 	clearResults,
 }: ExperimentResultsProps) {
+	const [selectedScenario, setSelectedScenario] = useState<
+		ExperimentScenario | "All"
+	>("All");
+
+	const filteredResults = useMemo(
+		() =>
+			selectedScenario === "All"
+				? results
+				: results.filter(
+						(result) => result.scenario === selectedScenario,
+					),
+		[results, selectedScenario],
+	);
+
 	const matchCount = results.filter(
 		(result) => result.iterativeResult === result.recursiveResult,
 	).length;
@@ -247,7 +270,7 @@ export default function ExperimentResults({
 						</section>
 
 						<section className="space-y-3">
-							<div className="flex items-center justify-between">
+							<div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
 								<div>
 									<h3 className="text-sm font-semibold text-gray-900">
 										Experiment Records
@@ -257,9 +280,37 @@ export default function ExperimentResults({
 									</p>
 								</div>
 
-								<span className="text-xs text-gray-500">
-									{results.length} records
-								</span>
+								<div
+									className="flex flex-wrap gap-1.5"
+									aria-label="Filter experiment records by scenario"
+								>
+									{scenarioFilters.map((scenario) => {
+										const isSelected =
+											selectedScenario === scenario;
+
+										return (
+											<Button
+												key={scenario}
+												type="button"
+												size="sm"
+												variant="outline"
+												aria-pressed={isSelected}
+												onClick={() =>
+													setSelectedScenario(
+														scenario,
+													)
+												}
+												className={`h-8 rounded-md px-2.5 text-xs ${
+													isSelected
+														? "border-[#466cf3] bg-[#466cf3] text-white hover:bg-[#466cf3] hover:text-white"
+														: "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+												}`}
+											>
+												{scenario}
+											</Button>
+										);
+									})}
+								</div>
 							</div>
 
 							<div className="overflow-hidden rounded-md border border-gray-200">
@@ -297,7 +348,7 @@ export default function ExperimentResults({
 									</TableHeader>
 
 									<TableBody>
-										{results.map((result, index) => {
+										{filteredResults.map((result, index) => {
 											const isMatch =
 												result.iterativeResult ===
 												result.recursiveResult;
@@ -380,6 +431,18 @@ export default function ExperimentResults({
 												</TableRow>
 											);
 										})}
+
+										{filteredResults.length === 0 && (
+											<TableRow>
+												<TableCell
+													colSpan={9}
+													className="h-24 text-center text-xs text-gray-500"
+												>
+													No experiment records match
+													the selected scenario.
+												</TableCell>
+											</TableRow>
+										)}
 									</TableBody>
 								</Table>
 							</div>
@@ -387,7 +450,8 @@ export default function ExperimentResults({
 
 						<div className="flex flex-col gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
 							<p className="text-xs text-gray-500">
-								Showing {results.length} recorded experiments
+								Showing {filteredResults.length} of{" "}
+								{results.length} recorded experiments
 							</p>
 
 							<Button
