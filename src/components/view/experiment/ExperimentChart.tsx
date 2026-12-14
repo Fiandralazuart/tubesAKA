@@ -223,9 +223,7 @@ export default function ExperimentChart({ results }: ExperimentChartProps) {
 									}
 									formatter={(value, name) => [
 										`${Number(value).toFixed(4)} µs`,
-										name === "iterative"
-											? "Iterative Binary Search"
-											: "Recursive Binary Search",
+										name,
 									]}
 								/>
 

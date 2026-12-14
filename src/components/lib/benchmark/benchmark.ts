@@ -30,7 +30,7 @@ interface TargetInfo {
 
 const WARMUP_COUNT = 300;
 const CALIBRATION_COUNT = 100;
-const TARGET_BATCH_DURATION_MS = 15;
+const TARGET_BATCH_DURATION_MS = 100;
 const MEASUREMENT_ROUNDS = 7;
 const MAX_REPETITIONS = 100_000;
 const MAX_AVERAGE_TARGETS = 101;
@@ -162,18 +162,12 @@ function measureBatch(
 	return (elapsed * 1000) / (repetitions * targets.length);
 }
 
-function benchmarkSearch(
+function calibrateRepetitions(
 	searchFunction: SearchFunction,
 	data: string[],
 	targets: string[],
 ): number {
-	for (let i = 0; i < WARMUP_COUNT; i++) {
-		for (const target of targets) {
-			searchFunction(data, target);
-		}
-	}
-
-	const calibrationStart = performance.now();
+	const start = performance.now();
 
 	for (let i = 0; i < CALIBRATION_COUNT; i++) {
 		for (const target of targets) {
@@ -181,30 +175,16 @@ function benchmarkSearch(
 		}
 	}
 
-	const calibrationTime = performance.now() - calibrationStart;
+	const elapsed = performance.now() - start;
 
-	const estimatedRepetitions =
-		calibrationTime > 0
+	const estimated =
+		elapsed > 0
 			? Math.ceil(
-					(CALIBRATION_COUNT * TARGET_BATCH_DURATION_MS) /
-						calibrationTime,
+					(CALIBRATION_COUNT * TARGET_BATCH_DURATION_MS) / elapsed,
 				)
-			: CALIBRATION_COUNT;
+			: MAX_REPETITIONS;
 
-	const repetitions = Math.max(
-		1,
-		Math.min(estimatedRepetitions, MAX_REPETITIONS),
-	);
-
-	const measurements: number[] = [];
-
-	for (let round = 0; round < MEASUREMENT_ROUNDS; round++) {
-		measurements.push(
-			measureBatch(searchFunction, data, targets, repetitions),
-		);
-	}
-
-	return calculateMedian(measurements);
+	return Math.max(1, Math.min(estimated, MAX_REPETITIONS));
 }
 
 function benchmarkBoth(
@@ -214,22 +194,76 @@ function benchmarkBoth(
 	iterativeTime: number;
 	recursiveTime: number;
 } {
-	let iterativeTime = 0;
-	let recursiveTime = 0;
-
-	const iterativeFirst = Math.random() < 0.5;
-
-	if (iterativeFirst) {
-		iterativeTime = benchmarkSearch(iterativeSearch, data, targets);
-		recursiveTime = benchmarkSearch(recursiveSearch, data, targets);
-	} else {
-		recursiveTime = benchmarkSearch(recursiveSearch, data, targets);
-		iterativeTime = benchmarkSearch(iterativeSearch, data, targets);
+	// Warm-up bergantian
+	for (let i = 0; i < WARMUP_COUNT; i++) {
+		for (const target of targets) {
+			iterativeSearch(data, target);
+			recursiveSearch(data, target);
+		}
 	}
 
-	return { iterativeTime, recursiveTime };
-}
+	// Calibration
+	const iterativeRepetitions = calibrateRepetitions(
+		iterativeSearch,
+		data,
+		targets,
+	);
 
+	const recursiveRepetitions = calibrateRepetitions(
+		recursiveSearch,
+		data,
+		targets,
+	);
+
+	const iterativeMeasurements: number[] = [];
+	const recursiveMeasurements: number[] = [];
+
+	// Measurement berpasangan
+	for (let round = 0; round < MEASUREMENT_ROUNDS; round++) {
+		if (round % 2 === 0) {
+			iterativeMeasurements.push(
+				measureBatch(
+					iterativeSearch,
+					data,
+					targets,
+					iterativeRepetitions,
+				),
+			);
+
+			recursiveMeasurements.push(
+				measureBatch(
+					recursiveSearch,
+					data,
+					targets,
+					recursiveRepetitions,
+				),
+			);
+		} else {
+			recursiveMeasurements.push(
+				measureBatch(
+					recursiveSearch,
+					data,
+					targets,
+					recursiveRepetitions,
+				),
+			);
+
+			iterativeMeasurements.push(
+				measureBatch(
+					iterativeSearch,
+					data,
+					targets,
+					iterativeRepetitions,
+				),
+			);
+		}
+	}
+
+	return {
+		iterativeTime: calculateMedian(iterativeMeasurements),
+		recursiveTime: calculateMedian(recursiveMeasurements),
+	};
+}
 function createResult(
 	data: string[],
 	field: string,
